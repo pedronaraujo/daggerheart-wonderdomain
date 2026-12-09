@@ -16,6 +16,10 @@
       "sheetButton": {
         "name": "Wonder button on character sheets",
         "hint": "Adds a ✦ Wonder button to the header of characters with a Wonder class or cards."
+      },
+      "constellationFx": {
+        "name": "Animated Constellation effects",
+        "hint": "Show the animated effect around a Stargazer in Constellation form and their Binary Star (on this device only)."
       }
     },
     "Notify": {
@@ -200,6 +204,35 @@
       "TokensOnCard": "Placed {n} token(s) on the card ({total} now).",
       "WonderTouchedRecover": "You would mark your last Stress: instead you clear {n} Stress (once per long rest).",
       "GravityDone": "Pulled {name} into Melee range: one Hit Point cleared."
+    },
+    "Binary": {
+      "Title": "Choose your Binary Star",
+      "LookTitle": "Look of your Constellation",
+      "Intro": "Allies within {far} range. While they are within {range} range of you, your Binary Star gains +1 Evasion and your standard attack spends no Astral token. You can also click their token on the map.",
+      "None": "Continue without a Binary Star",
+      "Empty": "No other player characters in this world.",
+      "Look": "Look of the form",
+      "Cancel": "Cancel",
+      "Transform": "Transform",
+      "Confirm": "Confirm",
+      "Cost": "Marks 1 Stress · gain {n} Astral tokens",
+      "NoToken": "no token on this scene",
+      "OutOfRange": "Out of range",
+      "Chosen": "{name} is the Binary Star."
+    },
+    "Fx": {
+      "orbit": "Orbit",
+      "constellation": "Constellation",
+      "aura": "Aura",
+      "InRange": "+1 Evasion",
+      "OutRange": "Out of orbit"
+    },
+    "Range": {
+      "melee": "Melee",
+      "veryClose": "Very Close",
+      "close": "Close",
+      "far": "Far",
+      "veryFar": "Very Far"
     }
   }
 }

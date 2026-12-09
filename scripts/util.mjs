@@ -155,6 +155,7 @@ const SOCKET = `module.${MOD}`;
 
 export function registerSocket() {
     game.socket.on(SOCKET, async msg => {
+        if (msg?.fx) return Hooks.callAll('wonderDomainFx', msg);
         if (!game.user.isActiveGM) return;
         await runOp(msg);
     });
@@ -178,6 +179,11 @@ async function runOp({ op, uuid, data, type, ids, options }) {
             return doc.update(Object.fromEntries(keys.map(k => [`system.itemFeatures.${k}`, _del])));
         }
     }
+}
+
+/** Visual effects for every other client (see constellation-fx.mjs). */
+export function broadcastFx(msg) {
+    game.socket.emit(SOCKET, msg);
 }
 
 export async function asOwner(doc, op, args) {

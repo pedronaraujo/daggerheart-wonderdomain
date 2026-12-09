@@ -1,4 +1,6 @@
 import { MOD, FORM_ITEM_ID, SPECIAL, RANGE_LABELS, path, loc } from './constants.mjs';
+import { pickBinaryStar } from './binary-picker.mjs';
+import { announceTransform, FX_STYLES } from './constellation-fx.mjs';
 import {
     DATA, flagValues, hasFlag, spellcast, level, pay, chatCard, roll, resolveActor, hopeValue, escape
 } from './util.mjs';
@@ -16,7 +18,8 @@ export function chartState(actor) {
         name: s.name ?? '',
         extra: Number(s.extra ?? 0),
         binary: s.binary ?? null,
-        cosmicHelp: Boolean(s.cosmicHelp)
+        cosmicHelp: Boolean(s.cosmicHelp),
+        fx: s.fx ?? null
     };
 }
 
@@ -119,6 +122,11 @@ export async function toggleStar(actor, id) {
     }
     await actor.setFlag(MOD, 'stars', st);
     if (inForm(actor)) await refreshForm(actor);
+}
+
+export async function setChartFields(actor, values) {
+    const st = { ...chartState(actor), ...values };
+    await actor.setFlag(MOD, 'stars', st);
 }
 
 export async function setChartField(actor, key, value) {
@@ -299,22 +307,31 @@ function buildFormItem(actor, astralValue) {
 
 export async function enterForm(actor) {
     if (inForm(actor)) return;
+    // Binary Stars: choose the ally (and the look of the form) before paying the cost
+    let choice = null;
+    if (hasFlag(actor, 'binaryStars')) {
+        choice = await pickBinaryStar(actor, { mode: 'enter' });
+        if (!choice) return;
+    }
     if (!(await pay(actor, { stress: 1 }))) return;
+    if (choice) await setChartFields(actor, { binary: choice.binary ?? null, fx: choice.fx });
     const tokens = Math.max(1, spellcast(actor));
+    announceTransform(actor);
     await actor.createEmbeddedDocuments('Item', [buildFormItem(actor, tokens)], { keepId: true });
     const st = chartState(actor);
     const stats = constellationStats(st.marked);
+    const binary = choice?.binary ? fromUuidSync(choice.binary) : null;
     await chatCard(actor, {
         title: loc('Stars.EnterTitle', { name: escape(st.name || loc('Stars.DefaultName')) }),
         img: 'icons/magic/light/explosion-star-glow-blue-purple.webp',
         body: `<p>${loc('Stars.EnterBody', { n: tokens })}</p>
+               ${binary ? `<p><i class="fa-solid fa-circle-nodes"></i> ${loc('Binary.Chosen', { name: escape(binary.name) })}</p>` : ''}
                <p class="wonder-chip-row"><span class="wonder-chip">${stats.rangeLabel}</span>
                <span class="wonder-chip">${stats.display}</span>
                ${stats.evasion ? `<span class="wonder-chip">+${stats.evasion} Evasion</span>` : ''}
                ${stats.fly ? '<span class="wonder-chip">Flight</span>' : ''}
                ${stats.magicRes ? '<span class="wonder-chip">Magic Resistance</span>' : ''}</p>`
     });
-    if (hasFlag(actor, 'binaryStars') && !chartState(actor).binary) await chooseBinaryStar(actor);
 }
 
 export async function leaveForm(actor, reason = '') {
@@ -375,19 +392,16 @@ export async function empyreanCall(actor) {
 }
 
 async function chooseBinaryStar(actor) {
-    const candidates = game.actors.filter(a => a.type === 'character' && a.id !== actor.id && a.hasPlayerOwner);
-    if (!candidates.length) return;
-    const st = chartState(actor);
-    const options = candidates
-        .map(a => `<option value="${a.uuid}" ${st.binary === a.uuid ? 'selected' : ''}>${escape(a.name)}</option>`)
-        .join('');
-    const uuidChosen = await foundry.applications.api.DialogV2.prompt({
-        window: { title: loc('Stars.BinaryTitle') },
-        content: `<p>${loc('Stars.BinaryHint')}</p><select name="binary"><option value="">—</option>${options}</select>`,
-        ok: { callback: (_e, button) => button.form.elements.binary.value }
-    }).catch(() => null);
-    if (uuidChosen === null || uuidChosen === undefined) return;
-    await setChartField(actor, 'binary', uuidChosen || null);
+    const before = chartState(actor).binary;
+    const choice = await pickBinaryStar(actor, { mode: 'change' });
+    if (!choice) return;
+    await setChartFields(actor, choice.binary === undefined ? { fx: choice.fx } : { binary: choice.binary ?? null, fx: choice.fx });
+    if (inForm(actor) && choice.binary && choice.binary !== before) announceTransform(actor);
+}
+
+export async function setFxStyle(actor, style) {
+    if (!FX_STYLES.some(s => s.id === style)) return;
+    await setChartFields(actor, { fx: style });
 }
 
 /* -------------------------------------------- */
@@ -475,7 +489,8 @@ export class StarChartApp extends HandlebarsApplicationMixin(ApplicationV2) {
             binary: StarChartApp.#onBinary,
             cosmic: StarChartApp.#onCosmic,
             extra: StarChartApp.#onExtra,
-            ability: StarChartApp.#onAbility
+            ability: StarChartApp.#onAbility,
+            fxStyle: StarChartApp.#onFxStyle
         }
     };
 
@@ -536,6 +551,7 @@ export class StarChartApp extends HandlebarsApplicationMixin(ApplicationV2) {
             hasBinary: hasFlag(actor, 'binaryStars'),
             binaryName: binaryActor?.name ?? null,
             hasCosmicHelp: hasFlag(actor, 'cosmicHelp'),
+            fxStyles: FX_STYLES.map(x => ({ ...x, label: loc(`Fx.${x.id}`), on: x.id === (FX_STYLES.some(y => y.id === st.fx) ? st.fx : FX_STYLES[0].id) })),
             empyreanCost: st.cosmicHelp ? 2 : 3,
             abilities: [
                 stats.healAlly && { id: 'wndFormAstrlMend', ...DATA.starChart.types.healAlly, cost: 2 },
@@ -599,6 +615,11 @@ export class StarChartApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const action = formItem(this.actor)?.system.actions.get(target.dataset.id);
         if (!action) return ui.notifications.warn(loc('Stars.NeedForm'));
         await action.use(event);
+    }
+
+    static async #onFxStyle(_event, target) {
+        if (!this.actor.isOwner) return;
+        await setFxStyle(this.actor, target.dataset.style);
     }
 
     static async #onExtra(_event, target) {

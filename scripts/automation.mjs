@@ -348,24 +348,41 @@ export function tokenOf(actor) {
     return actor.getActiveTokens?.(true)?.[0] ?? null;
 }
 
-/** True/false if both have tokens on the scene; null when it cannot be measured. */
-export function withinRange(a, b, range) {
-    if (a === b) return true;
+/** Distance between two actors' tokens in scene units (edge to edge); null when it cannot be measured. */
+export function distanceBetween(a, b) {
     const ta = tokenOf(a), tb = tokenOf(b);
     if (!ta || !tb) return null;
-    const settings = canvas.scene?.rangeSettings ?? {};
-    const limit = settings[range] ?? DEFAULT_RANGES[range] ?? DEFAULT_RANGES.close;
     // Measure from the documents (placeables may still be animating after a move)
     // _source holds the final position; the live document interpolates while the token animates
     const center = t => {
         const d = t.document._source ?? t.document;
         return { x: d.x + (d.width * canvas.grid.size) / 2, y: d.y + (d.height * canvas.grid.size) / 2 };
     };
-    const ca = center(ta), cb = center(tb);
-    const raw = canvas.grid.measurePath([ca, cb]).distance;
+    const raw = canvas.grid.measurePath([center(ta), center(tb)]).distance;
     // edge-to-edge for larger tokens
     const pad = ((Math.max(ta.document.width, ta.document.height) - 1) + (Math.max(tb.document.width, tb.document.height) - 1)) * canvas.grid.distance / 2;
-    return Math.max(0, raw - pad) <= limit;
+    return Math.max(0, raw - pad);
+}
+
+export function rangeLimit(range) {
+    const settings = canvas.scene?.rangeSettings ?? {};
+    return settings[range] ?? DEFAULT_RANGES[range] ?? DEFAULT_RANGES.close;
+}
+
+/** Range band ('melee' … 'veryFar') between two actors; null when it cannot be measured. */
+export function rangeBand(a, b) {
+    const d = distanceBetween(a, b);
+    if (d === null) return null;
+    for (const band of ['melee', 'veryClose', 'close', 'far']) if (d <= rangeLimit(band)) return band;
+    return 'veryFar';
+}
+
+/** True/false if both have tokens on the scene; null when it cannot be measured. */
+export function withinRange(a, b, range) {
+    if (a === b) return true;
+    const d = distanceBetween(a, b);
+    if (d === null) return null;
+    return d <= rangeLimit(range);
 }
 
 /* -------------------------------------------- */

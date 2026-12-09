@@ -330,3 +330,50 @@
 .wonder-chat-body .wonder-cost { color: #9fb0c6; font-style: italic; }
 .wonder-chat-footer { padding: 4px 8px 8px; }
 .wonder-chat-footer button { width: 100%; background: rgba(42,161,152,.25); color: #e9e2cf; border: 1px solid rgba(42,161,152,.6); border-radius: 6px; }
+
+/* Binary Star picker -------------------------------------------------------- */
+.wonder-binary-picker .window-content { padding: 0; }
+.wonder-binary-body { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 0; }
+.wonder-binary-intro { margin: 0; font-size: .86em; line-height: 1.45; color: #c9d3e2; }
+.wonder-binary-intro b { color: var(--wonder-gold); }
+.wonder-binary-list { display: flex; flex-direction: column; gap: 6px; }
+.wonder-binary-row, .wonder-binary-none {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; height: auto;
+  padding: 6px 10px; border-radius: 8px; text-align: left; cursor: pointer;
+  border: 1px solid var(--wonder-line); background: rgba(22, 35, 58, .6); color: var(--wonder-ink);
+  transition: border-color .15s, background .15s;
+}
+.wonder-binary-row:hover:not(:disabled) { border-color: rgba(201, 184, 255, .6); }
+.wonder-binary-row.selected { border-color: #c9b8ff; background: rgba(169, 139, 255, .16); box-shadow: 0 0 12px rgba(169, 139, 255, .25); }
+.wonder-binary-row:disabled { opacity: .45; cursor: not-allowed; }
+.wonder-binary-row img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--wonder-line); flex: none; }
+.wonder-binary-row .who { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.wonder-binary-row .who strong { font-size: .95em; }
+.wonder-binary-row .who small { font-size: .78em; color: var(--wonder-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wonder-binary-row .radio { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(173, 205, 255, .4); box-sizing: border-box; flex: none; }
+.wonder-binary-row.selected .radio { border: 5px solid #c9b8ff; background: var(--wonder-night); }
+.wonder-range-badge { padding: 3px 8px; border-radius: 999px; font-size: .76em; font-weight: 600; white-space: nowrap; }
+.wonder-range-badge.near { background: rgba(42, 161, 152, .18); color: #8ff0e4; }
+.wonder-range-badge.far { background: rgba(243, 201, 105, .15); color: var(--wonder-gold); }
+.wonder-range-badge.out { background: rgba(216, 106, 124, .15); color: #f0a3b0; }
+.wonder-range-badge.unknown { background: rgba(159, 176, 198, .12); color: var(--wonder-muted); }
+.wonder-binary-none { justify-content: center; min-height: 40px; border-style: dashed; background: transparent; color: var(--wonder-muted); font-size: .86em; }
+.wonder-binary-none.selected { border-style: solid; border-color: #c9b8ff; color: #e4dcff; }
+.wonder-binary-empty { margin: 0; font-size: .85em; color: var(--wonder-muted); }
+.wonder-fx-picker { display: flex; flex-direction: column; gap: 6px; }
+.wonder-fx-picker .label { font-size: .78em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--wonder-muted); }
+.wonder-fx-picker .options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.wonder-fx-picker .options button {
+  min-height: 38px; height: auto; border-radius: 8px; font-size: .84em; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--wonder-line); background: rgba(22, 35, 58, .8); color: #c9d3e2;
+  display: flex; align-items: center; justify-content: center; gap: 6px; white-space: normal;
+}
+.wonder-fx-picker .options button.on { border-color: #c9b8ff; background: rgba(169, 139, 255, .22); color: #fff; }
+.wonder-fx-picker.compact { margin-top: 10px; }
+.wonder-fx-picker.compact .options button { min-height: 32px; font-size: .8em; }
+.wonder-binary-footer {
+  display: flex; align-items: center; gap: 8px; margin: 2px -14px 0; padding: 10px 14px;
+  border-top: 1px solid var(--wonder-line); background: rgba(5, 10, 20, .45);
+}
+.wonder-binary-footer .cost { flex: 1; font-size: .8em; line-height: 1.35; color: var(--wonder-muted); }
+.wonder-binary-footer .wonder-btn { min-height: 38px; width: auto; }

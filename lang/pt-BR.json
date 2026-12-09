@@ -16,6 +16,10 @@
       "sheetButton": {
         "name": "Botão Wonder nas fichas",
         "hint": "Adiciona um botão ✦ Wonder no cabeçalho de personagens com classe ou cartas Wonder."
+      },
+      "constellationFx": {
+        "name": "Efeitos animados da Constelação",
+        "hint": "Mostra o efeito animado em volta do Stargazer na forma de Constelação e do seu Binary Star (só neste dispositivo)."
       }
     },
     "Notify": {
@@ -200,6 +204,35 @@
       "TokensOnCard": "Colocou {n} token(s) na carta (agora {total}).",
       "WonderTouchedRecover": "Você marcaria seu último Stress: em vez disso limpa {n} Stress (uma vez por descanso longo).",
       "GravityDone": "Puxou {name} para alcance Melee: um Hit Point limpo."
+    },
+    "Binary": {
+      "Title": "Escolha seu Binary Star",
+      "LookTitle": "Aparência da sua Constelação",
+      "Intro": "Aliados até o alcance {far}. Enquanto estiverem a {range} de você, seu Binary Star ganha +1 de Evasão e seu ataque padrão não gasta Astral token. Você também pode clicar no token dele no mapa.",
+      "None": "Seguir sem Binary Star",
+      "Empty": "Nenhum outro personagem de jogador neste mundo.",
+      "Look": "Aparência da forma",
+      "Cancel": "Cancelar",
+      "Transform": "Transformar",
+      "Confirm": "Confirmar",
+      "Cost": "Marca 1 Stress · ganha {n} Astral tokens",
+      "NoToken": "sem token nesta cena",
+      "OutOfRange": "Fora de alcance",
+      "Chosen": "{name} é o Binary Star."
+    },
+    "Fx": {
+      "orbit": "Órbita",
+      "constellation": "Constelação",
+      "aura": "Aura",
+      "InRange": "+1 Evasão",
+      "OutRange": "Fora de órbita"
+    },
+    "Range": {
+      "melee": "Corpo a corpo",
+      "veryClose": "Muito Perto",
+      "close": "Perto",
+      "far": "Longe",
+      "veryFar": "Muito Longe"
     }
   }
 }

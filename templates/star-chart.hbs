@@ -102,6 +102,15 @@
       {{/if}}
     </div>
 
+    <div class="wonder-fx-picker compact">
+      <span class="label">{{localize "WONDER.Binary.Look"}}</span>
+      <div class="options">
+        {{#each fxStyles}}
+          <button type="button" data-action="fxStyle" data-style="{{id}}" class="{{#if on}}on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}" {{#unless @root.editable}}disabled{{/unless}}><i class="{{icon}}"></i> {{label}}</button>
+        {{/each}}
+      </div>
+    </div>
+
     {{#if abilities.length}}
       <div class="wonder-abilities">
         <div class="title">{{localize "WONDER.Stars.Abilities"}}</div>
