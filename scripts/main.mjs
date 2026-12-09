@@ -38,7 +38,7 @@ function registerSettings() {
     };
     reg('autoAstral', { name: 'WONDER.Settings.autoAstral.name', hint: 'WONDER.Settings.autoAstral.hint', scope: 'world', config: true, type: Boolean, default: true });
     reg('autoExplosion', { name: 'WONDER.Settings.autoExplosion.name', hint: 'WONDER.Settings.autoExplosion.hint', scope: 'world', config: true, type: Boolean, default: true });
-    reg('constellationFx', { name: 'WONDER.Settings.constellationFx.name', hint: 'WONDER.Settings.constellationFx.hint', scope: 'client', config: true, type: Boolean, default: true, onChange: () => FX.sync(0) });
+    reg('constellationFx', { name: 'WONDER.Settings.constellationFx.name', hint: 'WONDER.Settings.constellationFx.hint', scope: 'client', config: true, type: Boolean, default: true, onChange: () => game.modules.get(MOD).api?.fx?.sync(0) });
     reg('sheetButton', { name: 'WONDER.Settings.sheetButton.name', hint: 'WONDER.Settings.sheetButton.hint', scope: 'client', config: true, type: Boolean, default: true });
 }
 

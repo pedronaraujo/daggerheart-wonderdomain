@@ -45,7 +45,9 @@ Fichas com uma classe ou cartas Wonder ganham um botão **✦ Wonder** no cabeç
 - **Embody Constellation**: marca 1 Stress, coloca Astral tokens = Spellcast (mín. 1, máx. 6) e aplica a forma: ataque padrão (alcance, dado, bônus, Reliable, traço Spellcast, dano mágico), Evasão, slots extras de Armor e Hope, voo, resistência mágica.
 - As habilidades das estrelas (Astral Mend, Star Step, Twin Strike, Starbreak) viram ações nativas que gastam Astral tokens.
 - Cada action roll na forma gasta uma Astral token automaticamente (com botão de desfazer no chat — útil com Binary Stars). A forma termina sem tokens ou ao marcar o último Hit Point. Against the Odds devolve a token em falha com Hope.
-- Empyrean Call (3 Hope → 1d4 tokens, 2 Hope com Cosmic Help) e escolha da Binary Star.
+- Empyrean Call (3 Hope → 1d4 tokens, 2 Hope com Cosmic Help).
+- **Binary Star:** com Binary Stars, o Embody Constellation abre uma janela com os aliados, a distância e a faixa de alcance de cada um (além de Longe fica desativado). Dá para escolher na lista ou clicando no token no mapa, onde aparecem os anéis de Perto e Longe. Cancelar não gasta o Stress.
+- **Efeito animado no mapa:** ao transformar, um pulso de luz sai do Stargazer e um cometa viaja até o Binary Star. Enquanto durar a forma, os dois tokens ficam com o efeito escolhido (**Órbita**, **Constelação** ou **Aura**) ligados por uma linha estelar com o selo "+1 Evasão". Fora do alcance, o efeito do aliado perde a cor, a linha fica vermelha e o selo vira "Fora de órbita". A aparência é escolhida na janela ou na Carta Estelar, e todos na mesa veem a mesma.
 
 ### Clairvoyant — Glimpse dice
 - Rola 2d4 (d6 com Written in the Stars, +1 dado com Twist of Fate), mostra os dados e gasta com um clique (+ ou −) anunciando no chat. Reroll para Tag Team e descarte no fim da sessão.
@@ -73,6 +75,7 @@ As ações usam o fluxo nativo do sistema (custos de Hope/Stress, usos por desca
 - Gastar Astral tokens automaticamente
 - Reduzir o dado de Explosão automaticamente
 - Botão Wonder nas fichas
+- Efeitos animados da Constelação (por dispositivo; desligue em computadores mais fracos)
 
 ## Desenvolvimento
 
