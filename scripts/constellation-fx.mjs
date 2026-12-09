@@ -5,8 +5,8 @@
  *  - the transformation burst, broadcast to every client
  *  - range rings and click-to-pick while the Binary Star window is open
  */
-import { MOD } from './constants.mjs';
-import { hasFlag, loc, broadcastFx } from './util.mjs';
+import { MOD, loc } from './constants.mjs';
+import { hasFlag, broadcastFx } from './util.mjs';
 import * as Stars from './star-chart.mjs';
 import * as Auto from './automation.mjs';
 
