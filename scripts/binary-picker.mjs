@@ -27,7 +27,9 @@ export class BinaryStarPicker extends HandlebarsApplicationMixin(ApplicationV2) 
     }
 
     constructor(actor, { mode = 'enter', binaryStars = true, resolve } = {}) {
-        super({ id: `wonder-binary-${actor.id}` });
+        // Open beside the sidebar so the map (and the range rings) stay visible
+        const sidebar = ui.sidebar?.element?.offsetWidth ?? 320;
+        super({ id: `wonder-binary-${actor.id}`, position: { left: Math.max(20, window.innerWidth - 420 - sidebar - 40), top: 70 } });
         this.actor = actor;
         this.mode = mode;
         this.binaryStars = binaryStars;

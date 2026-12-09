@@ -144,11 +144,14 @@ const LOOKS = {
     aura(u) {
         const c = new PIXI.Container();
         const ring = new PIXI.Graphics();
-        halo(ring, 38 * u, 26 * u, VIOLET, 0.75);
-        halo(ring, 30 * u, 10 * u, CYAN, 0.35);
+        halo(ring, 38 * u, 30 * u, VIOLET, 1);
+        halo(ring, 30 * u, 12 * u, CYAN, 0.45);
+        ring.lineStyle({ width: Math.max(1, u), color: VIOLET, alpha: 0.55 });
+        ring.drawCircle(0, 0, 42 * u);
+        ring.lineStyle(0);
         const sparks = [[-20, 2, VIOLET, 2.2, 0], [16, 8, CYAN, 2.6, 0.6], [-4, 14, GOLD, 2, 1.1], [26, -6, VIOLET, 2.4, 1.6]].map(([x, y, col, period, delay]) => {
             const g = new PIXI.Graphics();
-            star(g, 0, 0, 2.2 * u, col);
+            star(g, 0, 0, 2.8 * u, col);
             return { g, x: x * u, y: y * u, period, delay };
         });
         c.addChild(ring, ...sparks.map(s => s.g));
@@ -197,7 +200,7 @@ class ConstellationFX {
     hold = new Map();
     bursts = [];
     picker = null;
-    t = 0;
+    t = performance.now() / 1000;
     #tick = null;
     #syncTimer = null;
 
@@ -268,7 +271,7 @@ class ConstellationFX {
 
     #build(w) {
         const u = unit();
-        const e = { ...w, born: this.t, parts: [] };
+        const e = { ...w, born: performance.now() / 1000, parts: [] };
         if (w.btok) {
             e.tether = new PIXI.Graphics();
             e.tether.zIndex = 0;
@@ -310,8 +313,7 @@ class ConstellationFX {
 
     #update() {
         if (!this.layer || this.layer.destroyed) return;
-        const dt = Math.min(0.1, (canvas.app.ticker.deltaMS ?? 16) / 1000);
-        this.t += dt;
+        this.t = performance.now() / 1000;
         const t = this.t, u = unit();
         let stale = false;
         for (const e of this.entries.values()) {
@@ -342,7 +344,7 @@ class ConstellationFX {
                         star(g, a.x + (b.x - a.x) * p, a.y + (b.y - a.y) * p, 2.8 * u, col);
                     }
                 } else {
-                    dashedLine(g, a, b, { dash: 4 * u, gap: 8 * u, width: 2 * u, color: ROSE, alpha: 0.6 });
+                    dashedLine(g, a, b, { dash: 5 * u, gap: 8 * u, width: 2.6 * u, color: ROSE, alpha: 0.85 });
                 }
                 const bt = e.parts[1].tok;
                 e.chip.position.set(b.x, b.y - bt.h / 2 - 14 * u);
@@ -364,7 +366,7 @@ class ConstellationFX {
         if (!sg) return;
         const bin = binTokenId ? canvas.tokens.get(binTokenId) : null;
         if (sg.actor) this.hold.set(sg.actor.id, Date.now() + TRANSFORM_MS);
-        const u = unit(), t = this.t;
+        const u = unit(), t = performance.now() / 1000;
         const ring = (tok, color, delay, duration) => {
             const g = new PIXI.Graphics();
             g.lineStyle({ width: 2.4 * u, color, alpha: 1 });
