@@ -427,3 +427,14 @@
 .wonder-sky-ask { margin: 0; padding: 6px 8px; border-radius: 6px; background: rgba(127, 216, 255, .14); color: #bfeaff; font-weight: 700; font-size: .9em; }
 .wonder-sky-help { margin: 0; font-size: .75em; line-height: 1.4; color: var(--wonder-muted); }
 .wonder-sky-labels { display: flex; align-items: center; gap: 6px; font-size: .85em; color: #c9d3e2; }
+
+/* Constellation form token ---------------------------------------------------- */
+.wonder-form-token { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.wonder-form-token .label { font-size: .78em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--wonder-muted); }
+.wonder-form-token .row { display: flex; align-items: center; gap: 8px; }
+.wonder-form-token img, .wonder-form-token .empty {
+  width: 44px; height: 44px; flex: none; border-radius: 50%; object-fit: cover; border: 2px solid rgba(201, 184, 255, .6);
+  display: flex; align-items: center; justify-content: center; background: rgba(22, 35, 58, .8); color: var(--wonder-muted);
+}
+.wonder-form-token small { flex: 1; font-size: .76em; line-height: 1.35; color: var(--wonder-muted); }
+.wonder-form-token .wonder-btn { width: auto; flex: none; }
