@@ -440,6 +440,8 @@ export function skyLayout(actor) {
         W,
         H,
         labels: sky.labels !== false,
+        // Custom art is busier than the default sky: smaller stars, names and lines
+        scale: 0.62,
         at: id => [sky.pos[id][0] * W, sky.pos[id][1] * H]
     };
 }
