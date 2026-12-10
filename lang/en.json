@@ -233,6 +233,29 @@
       "close": "Close",
       "far": "Far",
       "veryFar": "Very Far"
+    },
+    "Sky": {
+      "Button": "Customize sky",
+      "Title": "Customize sky",
+      "PickImage": "Choose image",
+      "Template": "Download template",
+      "TemplateHint": "Image with the 22 stars in the official positions. Use it as the base for your art and the stars fit automatically.",
+      "Autofit": "Fit automatically",
+      "Clear": "Clear stars",
+      "Empty": "Choose an image of your constellation. Best: the background and the figure with the 22 stars clearly brighter than the rest, without lines or names.",
+      "Analysing": "Looking for the stars…",
+      "AutoOk": "All 22 stars were fitted. Drag any star to adjust it.",
+      "AutoFail": "This image does not follow the official layout, so place the stars one by one: click the star asked for in the list. Clicks snap to the nearest detected star (cyan circles).",
+      "LoadError": "Could not read this image. Use an image stored on this Foundry server.",
+      "Progress": "{placed} of {total} stars placed",
+      "ClickStar": "Click the star: {name}",
+      "Help": "The lines follow the rules of the book. Stars already placed that connect to the one being asked for are highlighted. Click a star in the list to place it again; drag on the image to adjust.",
+      "ShowLabels": "Show star names (turn off if the image already has them)",
+      "Reset": "Back to the default sky",
+      "ResetDone": "Star Chart back to the default sky.",
+      "Save": "Save sky",
+      "Saved": "Custom sky saved.",
+      "Incomplete": "Place all 22 stars before saving."
     }
   }
 }

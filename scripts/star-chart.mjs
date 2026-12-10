@@ -1,6 +1,7 @@
 import { MOD, FORM_ITEM_ID, SPECIAL, RANGE_LABELS, path, loc } from './constants.mjs';
 import { pickBinaryStar } from './binary-picker.mjs';
 import { announceTransform, FX_STYLES } from './constellation-fx.mjs';
+import { SkyEditor, skyLayout } from './sky-editor.mjs';
 import {
     DATA, flagValues, hasFlag, spellcast, level, pay, chatCard, roll, resolveActor, hopeValue, escape
 } from './util.mjs';
@@ -19,7 +20,8 @@ export function chartState(actor) {
         extra: Number(s.extra ?? 0),
         binary: s.binary ?? null,
         cosmicHelp: Boolean(s.cosmicHelp),
-        fx: s.fx ?? null
+        fx: s.fx ?? null,
+        sky: s.sky ?? null
     };
 }
 
@@ -490,7 +492,8 @@ export class StarChartApp extends HandlebarsApplicationMixin(ApplicationV2) {
             cosmic: StarChartApp.#onCosmic,
             extra: StarChartApp.#onExtra,
             ability: StarChartApp.#onAbility,
-            fxStyle: StarChartApp.#onFxStyle
+            fxStyle: StarChartApp.#onFxStyle,
+            customSky: StarChartApp.#onCustomSky
         }
     };
 
@@ -505,7 +508,10 @@ export class StarChartApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const st = chartState(actor);
         const avail = availableStars(st.marked);
         const lit = new Set([DATA.starChart.start, ...st.marked]);
-        const nodes = DATA.starChart.nodes.map(n => {
+        const sky = skyLayout(actor);
+        const nodes = DATA.starChart.nodes.map(base => {
+            const [x, y] = sky ? sky.at(base.id) : [base.x, base.y];
+            const n = { ...base, x, y };
             const type = DATA.starChart.types[n.type];
             const state = n.id === DATA.starChart.start ? 'start' : lit.has(n.id) ? 'marked' : avail.has(n.id) ? 'available' : 'locked';
             const labelLeft = n.x > 260;
@@ -536,6 +542,9 @@ export class StarChartApp extends HandlebarsApplicationMixin(ApplicationV2) {
             isGM: game.user.isGM,
             nodes,
             edges,
+            sky,
+            viewBox: sky ? `0 0 ${sky.W} ${sky.H}` : '-40 -24 520 640',
+            showLabels: sky ? sky.labels : true,
             st,
             stats,
             budget,
@@ -615,6 +624,10 @@ export class StarChartApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const action = formItem(this.actor)?.system.actions.get(target.dataset.id);
         if (!action) return ui.notifications.warn(loc('Stars.NeedForm'));
         await action.use(event);
+    }
+
+    static #onCustomSky() {
+        if (this.actor.isOwner) SkyEditor.open(this.actor);
     }
 
     static async #onFxStyle(_event, target) {

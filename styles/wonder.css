@@ -377,3 +377,51 @@
 }
 .wonder-binary-footer .cost { flex: 1; font-size: .8em; line-height: 1.35; color: var(--wonder-muted); }
 .wonder-binary-footer .wonder-btn { min-height: 38px; width: auto; }
+
+/* Custom sky ---------------------------------------------------------------- */
+.wonder-sky.custom { padding: 0; background: #070b1a; }
+.wonder-sky.custom .wonder-star .label {
+  fill: rgba(240, 244, 252, .92); paint-order: stroke; stroke: rgba(5, 8, 20, .85); stroke-width: 3px; stroke-linejoin: round;
+}
+.wonder-sky.custom .wonder-hint { padding: 0 8px 8px; }
+.wonder-sky.custom .wonder-edge { stroke: rgba(220, 230, 250, .45); }
+.wonder-sky-btn { float: right; margin-left: 8px; }
+
+.wonder-sky-editor .window-content { padding: 0; }
+.wonder-sky-editor-body { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.wonder-sky-toolbar, .wonder-sky-footer { display: flex; align-items: center; gap: 8px; padding: 10px 14px; flex-wrap: wrap; }
+.wonder-sky-toolbar { border-bottom: 1px solid var(--wonder-line); }
+.wonder-sky-footer { border-top: 1px solid var(--wonder-line); background: rgba(5, 10, 20, .45); }
+.wonder-sky-toolbar .spacer, .wonder-sky-footer .spacer { flex: 1; }
+.wonder-sky-toolbar .wonder-btn, .wonder-sky-footer .wonder-btn { width: auto; }
+.wonder-sky-status { margin: 8px 14px 0; padding: 8px 12px; border-radius: 8px; font-size: .86em; line-height: 1.4; }
+.wonder-sky-status.ok { background: rgba(42, 161, 152, .16); color: #8ff0e4; }
+.wonder-sky-status.guided, .wonder-sky-status.working { background: rgba(243, 201, 105, .12); color: var(--wonder-gold); }
+.wonder-sky-status.error { background: rgba(216, 106, 124, .15); color: #f0a3b0; }
+.wonder-sky-main { flex: 1; min-height: 0; display: flex; gap: 12px; padding: 12px 14px; }
+.wonder-sky-stage { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; background: #050810; border-radius: 8px; overflow: hidden; }
+.wonder-sky-canvas { max-width: 100%; max-height: 100%; width: 100%; height: 100%; display: block; }
+.wonder-sky-canvas.placing { cursor: crosshair; }
+.sky-candidate { fill: none; stroke: rgba(127, 216, 255, .7); stroke-width: 1.5px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.sky-edge { stroke: rgba(243, 201, 105, .75); stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; pointer-events: none; }
+.sky-marker { cursor: grab; }
+.sky-marker .ring { fill: rgba(243, 201, 105, .25); stroke: var(--wonder-gold); }
+.sky-marker text { fill: #fff; font-weight: 700; paint-order: stroke; stroke: rgba(5, 8, 20, .9); stroke-linejoin: round; pointer-events: none; }
+.sky-marker.near .ring { fill: rgba(169, 139, 255, .45); stroke: #c9b8ff; }
+.sky-marker.current .ring { fill: rgba(127, 216, 255, .45); stroke: #7fd8ff; }
+.wonder-sky-empty { text-align: center; color: var(--wonder-muted); padding: 40px; max-width: 420px; }
+.wonder-sky-empty i { font-size: 3em; opacity: .5; }
+.wonder-sky-list { width: 230px; flex: none; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.wonder-sky-list ol { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3px; }
+.wonder-sky-list li button {
+  width: 100%; min-height: 30px; height: auto; display: flex; align-items: center; gap: 8px; text-align: left;
+  padding: 4px 8px; border-radius: 6px; border: 1px solid transparent; background: rgba(22, 35, 58, .6); color: #c9d3e2; font-size: .85em; cursor: pointer;
+}
+.wonder-sky-list li button .n { width: 20px; color: var(--wonder-muted); font-variant-numeric: tabular-nums; }
+.wonder-sky-list li button i { margin-left: auto; color: #8ff0e4; }
+.wonder-sky-list li button.near { border-color: rgba(201, 184, 255, .6); }
+.wonder-sky-list li button.current { border-color: #7fd8ff; background: rgba(127, 216, 255, .16); color: #fff; }
+.wonder-sky-progress { margin: 0; font-size: .8em; color: var(--wonder-muted); }
+.wonder-sky-ask { margin: 0; padding: 6px 8px; border-radius: 6px; background: rgba(127, 216, 255, .14); color: #bfeaff; font-weight: 700; font-size: .9em; }
+.wonder-sky-help { margin: 0; font-size: .75em; line-height: 1.4; color: var(--wonder-muted); }
+.wonder-sky-labels { display: flex; align-items: center; gap: 6px; font-size: .85em; color: #c9d3e2; }

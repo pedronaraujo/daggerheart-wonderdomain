@@ -233,6 +233,29 @@
       "close": "Perto",
       "far": "Longe",
       "veryFar": "Muito Longe"
+    },
+    "Sky": {
+      "Button": "Personalizar céu",
+      "Title": "Personalizar céu",
+      "PickImage": "Escolher imagem",
+      "Template": "Baixar modelo",
+      "TemplateHint": "Imagem com as 22 estrelas nas posições oficiais. Use como base da sua arte e as estrelas se encaixam sozinhas.",
+      "Autofit": "Encaixar automaticamente",
+      "Clear": "Limpar estrelas",
+      "Empty": "Escolha uma imagem da sua constelação. O ideal: fundo e figura com as 22 estrelas bem mais brilhantes que o resto, sem linhas e sem nomes.",
+      "Analysing": "Procurando as estrelas…",
+      "AutoOk": "As 22 estrelas foram encaixadas. Arraste qualquer estrela para ajustar.",
+      "AutoFail": "Esta imagem não segue o desenho oficial, então posicione as estrelas uma a uma: clique na estrela pedida na lista. O clique se encaixa na estrela detectada mais próxima (círculos azuis).",
+      "LoadError": "Não foi possível ler esta imagem. Use uma imagem guardada neste servidor do Foundry.",
+      "Progress": "{placed} de {total} estrelas posicionadas",
+      "ClickStar": "Clique na estrela: {name}",
+      "Help": "As linhas seguem as regras do livro. As estrelas já posicionadas que se ligam à pedida ficam destacadas. Clique numa estrela da lista para posicioná-la de novo; arraste na imagem para ajustar.",
+      "ShowLabels": "Mostrar nomes das estrelas (desligue se a imagem já tiver)",
+      "Reset": "Voltar ao céu padrão",
+      "ResetDone": "Carta Estelar de volta ao céu padrão.",
+      "Save": "Salvar céu",
+      "Saved": "Céu personalizado salvo.",
+      "Incomplete": "Posicione as 22 estrelas antes de salvar."
     }
   }
 }

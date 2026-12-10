@@ -42,7 +42,7 @@ function registerSettings() {
     reg('sheetButton', { name: 'WONDER.Settings.sheetButton.name', hint: 'WONDER.Settings.sheetButton.hint', scope: 'client', config: true, type: Boolean, default: true });
 }
 
-const TEMPLATES = ['star-chart', 'workshop', 'tinkering', 'glimpse', 'hub', 'binary-picker'];
+const TEMPLATES = ['star-chart', 'workshop', 'tinkering', 'glimpse', 'hub', 'binary-picker', 'sky-editor'];
 
 function registerApi() {
     game.modules.get(MOD).api = {

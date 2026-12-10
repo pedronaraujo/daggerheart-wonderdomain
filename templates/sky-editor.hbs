@@ -1,0 +1,59 @@
+<div class="wonder-sky-editor-body">
+  <div class="wonder-sky-toolbar">
+    <button type="button" class="wonder-btn" data-action="pickImage"><i class="fa-solid fa-image"></i> {{localize "WONDER.Sky.PickImage"}}</button>
+    <button type="button" class="wonder-btn ghost" data-action="template" data-tooltip="{{localize "WONDER.Sky.TemplateHint"}}"><i class="fa-solid fa-download"></i> {{localize "WONDER.Sky.Template"}}</button>
+    <span class="spacer"></span>
+    {{#if img}}
+      <button type="button" class="wonder-btn ghost" data-action="autofit"><i class="fa-solid fa-wand-magic-sparkles"></i> {{localize "WONDER.Sky.Autofit"}}</button>
+      <button type="button" class="wonder-btn ghost" data-action="clearAll"><i class="fa-solid fa-eraser"></i> {{localize "WONDER.Sky.Clear"}}</button>
+    {{/if}}
+  </div>
+
+  {{#if status}}<p class="wonder-sky-status {{status.kind}}">{{status.text}}</p>{{/if}}
+
+  <div class="wonder-sky-main">
+    <div class="wonder-sky-stage">
+      {{#if img}}
+        <svg class="wonder-sky-canvas {{#if currentLabel}}placing{{/if}}" viewBox="0 0 {{w}} {{h}}" xmlns="http://www.w3.org/2000/svg">
+          <image href="{{img}}" x="0" y="0" width="{{w}}" height="{{h}}" preserveAspectRatio="none"/>
+          {{#each points}}<circle class="sky-candidate" cx="{{x}}" cy="{{y}}" r="{{@root.r}}"/>{{/each}}
+          {{#each edges}}<line class="sky-edge" x1="{{x1}}" y1="{{y1}}" x2="{{x2}}" y2="{{y2}}" stroke-width="{{@root.stroke}}"/>{{/each}}
+          {{#each stars}}
+            {{#if placed}}
+              <g class="sky-marker {{#if current}}current{{/if}} {{#if near}}near{{/if}}" data-id="{{id}}" transform="translate({{x}} {{y}})">
+                <circle class="ring" r="{{@root.r}}" stroke-width="{{@root.stroke}}"/>
+                <text x="{{lx}}" y="{{@root.u}}" font-size="{{@root.fontSize}}" text-anchor="{{anchor}}" stroke-width="{{@root.stroke}}">{{n}}. {{label}}</text>
+              </g>
+            {{/if}}
+          {{/each}}
+        </svg>
+      {{else}}
+        <div class="wonder-sky-empty">
+          <i class="fa-solid fa-image"></i>
+          <p>{{localize "WONDER.Sky.Empty"}}</p>
+        </div>
+      {{/if}}
+    </div>
+
+    <aside class="wonder-sky-list">
+      <p class="wonder-sky-progress">{{localize "WONDER.Sky.Progress" placed=placed total=total}}</p>
+      {{#if currentLabel}}<p class="wonder-sky-ask">{{localize "WONDER.Sky.ClickStar" name=currentLabel}}</p>{{/if}}
+      <ol>
+        {{#each stars}}
+          <li><button type="button" data-action="pickStar" data-id="{{id}}" class="{{#if current}}current{{/if}} {{#if placed}}placed{{/if}} {{#if near}}near{{/if}}">
+            <span class="n">{{n}}</span> {{label}}
+            {{#if placed}}<i class="fa-solid fa-check"></i>{{/if}}
+          </button></li>
+        {{/each}}
+      </ol>
+      <p class="wonder-sky-help">{{localize "WONDER.Sky.Help"}}</p>
+    </aside>
+  </div>
+
+  <footer class="wonder-sky-footer">
+    <label class="wonder-sky-labels"><input type="checkbox" data-action="toggleLabels" {{#if labels}}checked{{/if}}> {{localize "WONDER.Sky.ShowLabels"}}</label>
+    <span class="spacer"></span>
+    <button type="button" class="wonder-btn ghost" data-action="reset">{{localize "WONDER.Sky.Reset"}}</button>
+    <button type="button" class="wonder-btn gold" data-action="save" {{#unless complete}}disabled{{/unless}}>{{localize "WONDER.Sky.Save"}}</button>
+  </footer>
+</div>
