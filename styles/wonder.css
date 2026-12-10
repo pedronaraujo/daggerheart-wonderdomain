@@ -381,10 +381,12 @@
 /* Custom sky ---------------------------------------------------------------- */
 .wonder-sky.custom { padding: 0; background: #070b1a; }
 .wonder-sky.custom .wonder-star .label {
-  fill: rgba(240, 244, 252, .92); paint-order: stroke; stroke: rgba(5, 8, 20, .85); stroke-width: 3px; stroke-linejoin: round;
+  fill: rgba(240, 244, 252, .92); paint-order: stroke; stroke: rgba(5, 8, 20, .85); stroke-width: 2.5px; stroke-linejoin: round; font-weight: 600;
 }
 .wonder-sky.custom .wonder-hint { padding: 0 8px 8px; }
-.wonder-sky.custom .wonder-edge { stroke: rgba(220, 230, 250, .45); }
+.wonder-sky.custom .wonder-edge { stroke: rgba(220, 230, 250, .5); stroke-width: 1.1; stroke-dasharray: 4 3.5; }
+.wonder-sky.custom .wonder-edge.reach { stroke: rgba(130, 220, 210, .7); }
+.wonder-sky.custom .wonder-edge.lit { stroke-width: 1.6; stroke-dasharray: none; filter: drop-shadow(0 0 2px rgba(243, 201, 105, .8)); }
 .wonder-sky-btn { float: right; margin-left: 8px; }
 
 .wonder-sky-editor .window-content { padding: 0; }

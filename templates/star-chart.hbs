@@ -19,7 +19,7 @@
         <line class="wonder-edge {{state}}" x1="{{x1}}" y1="{{y1}}" x2="{{x2}}" y2="{{y2}}"/>
       {{/each}}
       {{#each nodes}}
-        <g class="wonder-star {{state}}" data-action="star" data-id="{{id}}" data-tooltip="{{text}}" transform="translate({{x}} {{y}})">
+        <g class="wonder-star {{state}}" data-action="star" data-id="{{id}}" data-tooltip="{{text}}" transform="translate({{x}} {{y}}){{#if @root.sky}} scale({{@root.sky.scale}}){{/if}}">
           {{#if (wonderEq state "marked")}}<circle class="halo" r="22" fill="url(#wonder-glow-{{@root.actor.id}})"/>{{/if}}
           {{#if (wonderEq state "start")}}<circle class="halo" r="20" fill="url(#wonder-glow-{{@root.actor.id}})"/>{{/if}}
           <circle class="hit" r="15"/>
