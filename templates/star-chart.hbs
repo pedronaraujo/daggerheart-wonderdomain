@@ -1,6 +1,6 @@
 <div class="wonder-starchart-body {{#if inForm}}is-form{{/if}}">
-  <section class="wonder-sky">
-    <svg class="wonder-chart" viewBox="-40 -24 520 640" xmlns="http://www.w3.org/2000/svg">
+  <section class="wonder-sky {{#if sky}}custom{{/if}}">
+    <svg class="wonder-chart" viewBox="{{viewBox}}" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="wonder-glow-{{actor.id}}">
           <stop offset="0%" stop-color="#fff6c8" stop-opacity="1"/>
@@ -8,12 +8,13 @@
           <stop offset="100%" stop-color="#f3c969" stop-opacity="0"/>
         </radialGradient>
       </defs>
+      {{#if sky}}<image class="wonder-sky-art" href="{{sky.img}}" x="0" y="0" width="{{sky.W}}" height="{{sky.H}}" preserveAspectRatio="none"/>{{else}}
       <g class="wonder-dust">
         <circle cx="30" cy="40" r="1"/><circle cx="420" cy="20" r="1.2"/><circle cx="460" cy="300" r="0.8"/>
         <circle cx="10" cy="480" r="1"/><circle cx="300" cy="600" r="1.1"/><circle cx="180" cy="230" r="0.7"/>
         <circle cx="350" cy="250" r="0.9"/><circle cx="90" cy="380" r="0.8"/><circle cx="250" cy="420" r="0.6"/>
         <circle cx="440" cy="470" r="1"/><circle cx="60" cy="600" r="0.7"/><circle cx="330" cy="120" r="0.6"/>
-      </g>
+      </g>{{/if}}
       {{#each edges}}
         <line class="wonder-edge {{state}}" x1="{{x1}}" y1="{{y1}}" x2="{{x2}}" y2="{{y2}}"/>
       {{/each}}
@@ -27,15 +28,18 @@
           {{else}}
             <circle class="core" r="{{#if (wonderEq state "start")}}8{{else}}6.5{{/if}}"/>
           {{/if}}
+{{#if @root.showLabels}}
           {{#unless (wonderEq state "start")}}
             <text class="label" x="{{#if (wonderEq anchor "end")}}-14{{else}}14{{/if}}" y="4" text-anchor="{{anchor}}">{{short}}</text>
           {{else}}
             <text class="label start" y="-16" text-anchor="middle">START</text>
           {{/unless}}
+          {{/if}}
         </g>
       {{/each}}
     </svg>
-    <p class="wonder-hint"><i class="fa-solid fa-computer-mouse"></i> {{localize "WONDER.Stars.ClickHint"}}</p>
+    <p class="wonder-hint"><i class="fa-solid fa-computer-mouse"></i> {{localize "WONDER.Stars.ClickHint"}}
+      {{#if editable}}<button type="button" class="wonder-btn small ghost wonder-sky-btn" data-action="customSky"><i class="fa-solid fa-image"></i> {{localize "WONDER.Sky.Button"}}</button>{{/if}}</p>
   </section>
 
   <aside class="wonder-panel">
@@ -100,6 +104,15 @@
           <small>{{localize "WONDER.Stars.EmbodyCost" n=startTokens}}</small>
         </button>
       {{/if}}
+    </div>
+
+    <div class="wonder-fx-picker compact">
+      <span class="label">{{localize "WONDER.Binary.Look"}}</span>
+      <div class="options">
+        {{#each fxStyles}}
+          <button type="button" data-action="fxStyle" data-style="{{id}}" class="{{#if on}}on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}" {{#unless @root.editable}}disabled{{/unless}}><i class="{{icon}}"></i> {{label}}</button>
+        {{/each}}
+      </div>
     </div>
 
     {{#if abilities.length}}

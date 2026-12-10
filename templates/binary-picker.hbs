@@ -1,0 +1,31 @@
+<div class="wonder-binary-body">
+  {{#if binaryStars}}
+    <p class="wonder-binary-intro">{{{intro}}}</p>
+    <div class="wonder-binary-list">
+      {{#each candidates}}
+        <button type="button" class="wonder-binary-row {{#if selected}}selected{{/if}}" data-action="pick" data-uuid="{{uuid}}" aria-pressed="{{#if selected}}true{{else}}false{{/if}}" {{#unless eligible}}disabled{{/unless}}>
+          <img src="{{img}}" alt="">
+          <span class="who"><strong>{{name}}</strong><small>{{detail}}</small></span>
+          <span class="wonder-range-badge {{bandClass}}">{{bandLabel}}</span>
+          <span class="radio" aria-hidden="true"></span>
+        </button>
+      {{else}}
+        <p class="wonder-binary-empty">{{localize "WONDER.Binary.Empty"}}</p>
+      {{/each}}
+      <button type="button" class="wonder-binary-none {{#if noneSelected}}selected{{/if}}" data-action="none" aria-pressed="{{#if noneSelected}}true{{else}}false{{/if}}">{{localize "WONDER.Binary.None"}}</button>
+    </div>
+  {{/if}}
+  <div class="wonder-fx-picker">
+    <span class="label">{{localize "WONDER.Binary.Look"}}</span>
+    <div class="options">
+      {{#each styles}}
+        <button type="button" data-action="fx" data-style="{{id}}" class="{{#if on}}on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}"><i class="{{icon}}"></i> {{label}}</button>
+      {{/each}}
+    </div>
+  </div>
+  <footer class="wonder-binary-footer">
+    <span class="cost">{{#if entering}}{{costText}}{{/if}}</span>
+    <button type="button" class="wonder-btn ghost" data-action="cancel">{{localize "WONDER.Binary.Cancel"}}</button>
+    <button type="button" class="wonder-btn gold" data-action="confirm">{{confirmLabel}}</button>
+  </footer>
+</div>

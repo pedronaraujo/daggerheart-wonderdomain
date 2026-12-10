@@ -8,6 +8,7 @@ import * as Stars from './star-chart.mjs';
 import * as Ench from './enchanting.mjs';
 import * as Misc from './misc.mjs';
 import * as Auto from './automation.mjs';
+import { FX, onFxMessage } from './constellation-fx.mjs';
 
 /* -------------------------------------------- */
 /*  Setup                                       */
@@ -37,10 +38,11 @@ function registerSettings() {
     };
     reg('autoAstral', { name: 'WONDER.Settings.autoAstral.name', hint: 'WONDER.Settings.autoAstral.hint', scope: 'world', config: true, type: Boolean, default: true });
     reg('autoExplosion', { name: 'WONDER.Settings.autoExplosion.name', hint: 'WONDER.Settings.autoExplosion.hint', scope: 'world', config: true, type: Boolean, default: true });
+    reg('constellationFx', { name: 'WONDER.Settings.constellationFx.name', hint: 'WONDER.Settings.constellationFx.hint', scope: 'client', config: true, type: Boolean, default: true, onChange: () => game.modules.get(MOD).api?.fx?.sync(0) });
     reg('sheetButton', { name: 'WONDER.Settings.sheetButton.name', hint: 'WONDER.Settings.sheetButton.hint', scope: 'client', config: true, type: Boolean, default: true });
 }
 
-const TEMPLATES = ['star-chart', 'workshop', 'tinkering', 'glimpse', 'hub'];
+const TEMPLATES = ['star-chart', 'workshop', 'tinkering', 'glimpse', 'hub', 'binary-picker', 'sky-editor'];
 
 function registerApi() {
     game.modules.get(MOD).api = {
@@ -59,6 +61,7 @@ function registerApi() {
         appraise: Ench.appraise,
         syncBinaryStar: a => Auto.syncBinaryStar(resolveActor(a)),
         installArt: Misc.installArt,
+        fx: FX,
         hubContext,
         _hooks: registered
     };
@@ -82,6 +85,7 @@ export async function ready() {
 /** Development: load this build from another URL over an installed copy. */
 export async function devBoot(base) {
     BASE.url = base;
+    game.modules.get(MOD).api?.fx?.detach?.();
     const old = game.modules.get(MOD).api?._hooks;
     if (old) for (const [hook, id] of old) Hooks.off(hook, id);
     else {
@@ -101,6 +105,7 @@ export async function devBoot(base) {
     }
     const lang = await fetch(path(`lang/${game.i18n.lang === 'pt-BR' ? 'pt-BR' : 'en'}.json`)).then(r => r.json());
     foundry.utils.mergeObject(game.i18n.translations, lang);
+    if (canvas?.ready) FX.attach();
     return 'dev build loaded';
 }
 
@@ -198,6 +203,19 @@ function registerHooks() {
                 if (Ench.enchantmentsOf(a).length) Auto.syncHarmonious(a).catch(report);
             }
         }, 350);
+    });
+
+    // Constellation form effects on the canvas
+    on('canvasReady', () => FX.attach());
+    on('canvasTearDown', () => FX.detach());
+    on('wonderDomainFx', msg => onFxMessage(msg));
+    for (const hook of ['createItem', 'deleteItem', 'createToken', 'deleteToken']) on(hook, () => FX.sync());
+    on('updateItem', item => { if (item.id === FORM_ITEM_ID) FX.sync(); });
+    on('updateActor', (_actor, changes) => { if (foundry.utils.hasProperty(changes, `flags.${MOD}.stars`)) FX.sync(); });
+    on('updateToken', (_doc, changes) => {
+        if (['x', 'y', 'elevation', 'hidden', 'width', 'height', 'actorId'].some(k => k in changes)) FX.sync(60);
+        if ('x' in changes || 'y' in changes)
+            for (const app of foundry.applications.instances.values()) if (app.options?.classes?.includes('wonder-binary-picker')) app.render();
     });
 
     on('targetToken', () => {
