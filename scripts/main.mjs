@@ -206,6 +206,13 @@ function registerHooks() {
     });
 
     // Constellation form effects on the canvas
+    // Constellation form token: swap on entering, restore on leaving (only the client that changed the form)
+    on('createItem', (item, options, userId) => {
+        if (item.id === FORM_ITEM_ID && userId === game.user.id && !options?.wonderRefresh && item.parent instanceof Actor) Stars.applyFormToken(item.parent, true);
+    });
+    on('deleteItem', (item, options, userId) => {
+        if (item.id === FORM_ITEM_ID && userId === game.user.id && !options?.wonderRefresh && item.parent instanceof Actor) Stars.applyFormToken(item.parent, false);
+    });
     on('canvasReady', () => FX.attach());
     on('canvasTearDown', () => FX.detach());
     on('wonderDomainFx', msg => onFxMessage(msg));

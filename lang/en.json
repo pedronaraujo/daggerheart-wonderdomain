@@ -256,6 +256,14 @@
       "Save": "Save sky",
       "Saved": "Custom sky saved.",
       "Incomplete": "Place all 22 stars before saving."
+    },
+    "FormToken": {
+      "Label": "Constellation form token",
+      "Hint": "Your token changes to this image while in Constellation form. Install Tokenizer to frame it.",
+      "HintTokenizer": "Choose an image and build the token in Tokenizer. Your token changes to it while in Constellation form.",
+      "Choose": "Choose image",
+      "Change": "Change",
+      "Remove": "Remove form token"
     }
   }
 }

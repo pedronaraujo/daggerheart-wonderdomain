@@ -106,6 +106,18 @@
       {{/if}}
     </div>
 
+    <div class="wonder-form-token">
+      <span class="label">{{localize "WONDER.FormToken.Label"}}</span>
+      <div class="row">
+        {{#if st.formToken}}<img src="{{st.formToken}}" alt="">{{else}}<span class="empty" aria-hidden="true"><i class="fa-solid fa-user-astronaut"></i></span>{{/if}}
+        <small>{{formTokenHint}}</small>
+        {{#if editable}}
+          <button type="button" class="wonder-btn small" data-action="formToken"><i class="fa-solid fa-image"></i> {{#if st.formToken}}{{localize "WONDER.FormToken.Change"}}{{else}}{{localize "WONDER.FormToken.Choose"}}{{/if}}</button>
+          {{#if st.formToken}}<button type="button" class="wonder-btn small ghost" data-action="formTokenClear" aria-label="{{localize "WONDER.FormToken.Remove"}}" data-tooltip="{{localize "WONDER.FormToken.Remove"}}"><i class="fa-solid fa-trash"></i></button>{{/if}}
+        {{/if}}
+      </div>
+    </div>
+
     <div class="wonder-fx-picker compact">
       <span class="label">{{localize "WONDER.Binary.Look"}}</span>
       <div class="options">
