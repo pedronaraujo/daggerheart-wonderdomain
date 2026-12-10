@@ -256,6 +256,14 @@
       "Save": "Salvar céu",
       "Saved": "Céu personalizado salvo.",
       "Incomplete": "Posicione as 22 estrelas antes de salvar."
+    },
+    "FormToken": {
+      "Label": "Token da forma de Constelação",
+      "Hint": "Sua token muda para esta imagem enquanto estiver na forma. Instale o Tokenizer para montar a moldura.",
+      "HintTokenizer": "Escolha uma imagem e monte a token no Tokenizer. Sua token muda para ela enquanto estiver na forma.",
+      "Choose": "Escolher imagem",
+      "Change": "Trocar",
+      "Remove": "Remover token da forma"
     }
   }
 }

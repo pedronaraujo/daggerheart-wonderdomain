@@ -219,6 +219,12 @@ T = {
  "Sky.Save": ("Save sky", "Salvar céu"),
  "Sky.Saved": ("Custom sky saved.", "Céu personalizado salvo."),
  "Sky.Incomplete": ("Place all 22 stars before saving.", "Posicione as 22 estrelas antes de salvar."),
+ "FormToken.Label": ("Constellation form token", "Token da forma de Constelação"),
+ "FormToken.Hint": ("Your token changes to this image while in Constellation form. Install Tokenizer to frame it.", "Sua token muda para esta imagem enquanto estiver na forma. Instale o Tokenizer para montar a moldura."),
+ "FormToken.HintTokenizer": ("Choose an image and build the token in Tokenizer. Your token changes to it while in Constellation form.", "Escolha uma imagem e monte a token no Tokenizer. Sua token muda para ela enquanto estiver na forma."),
+ "FormToken.Choose": ("Choose image", "Escolher imagem"),
+ "FormToken.Change": ("Change", "Trocar"),
+ "FormToken.Remove": ("Remove form token", "Remover token da forma"),
 }
 for lang, idx in (("en", 0), ("pt-BR", 1)):
     out = {"WONDER": {}}

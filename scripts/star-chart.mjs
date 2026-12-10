@@ -21,7 +21,8 @@ export function chartState(actor) {
         binary: s.binary ?? null,
         cosmicHelp: Boolean(s.cosmicHelp),
         fx: s.fx ?? null,
-        sky: s.sky ?? null
+        sky: s.sky ?? null,
+        formToken: s.formToken ?? null
     };
 }
 
@@ -350,6 +351,71 @@ export async function leaveForm(actor, reason = '') {
     });
 }
 
+/* -------------------------------------------- */
+/*  Form token                                  */
+/* -------------------------------------------- */
+
+const TOKENIZER = 'vtta-tokenizer';
+export const tokenizerActive = () => Boolean(game.modules.get(TOKENIZER)?.active);
+
+/** Tokens of this actor in every scene. */
+function tokensOf(actor) {
+    return game.scenes.contents.flatMap(sc => sc.tokens.filter(t => t.actor === actor || (t.actorLink && t.actorId === actor.id)));
+}
+
+/**
+ * Swap the actor's tokens to the Constellation form image (on = true) or back to the original image.
+ * The original image is kept in a flag on each token.
+ */
+export async function applyFormToken(actor, on) {
+    const img = chartState(actor).formToken;
+    for (const tok of tokensOf(actor)) {
+        if (!tok.isOwner) continue;
+        const saved = tok.getFlag(MOD, 'formOriginal');
+        try {
+            if (on && img) {
+                if (tok.texture.src === img) continue;
+                await tok.update({ 'texture.src': img, [`flags.${MOD}.formOriginal`]: saved ?? tok.texture.src });
+            } else if (!on && saved) {
+                await tok.update({ 'texture.src': saved });
+                await tok.unsetFlag(MOD, 'formOriginal');
+            }
+        } catch (err) {
+            console.warn(`${MOD} | form token`, err);
+        }
+    }
+}
+
+/** Choose the form token image; with Tokenizer installed, build it there. */
+export async function chooseFormToken(actor) {
+    const FP = foundry.applications.apps?.FilePicker?.implementation ?? FilePicker;
+    const src = await new Promise(resolve => {
+        const fp = new FP({ type: 'image', current: chartState(actor).formToken ?? '', callback: resolve });
+        fp.render(true);
+    });
+    if (!src) return;
+    let img = src;
+    if (tokenizerActive()) {
+        const api = game.modules.get(TOKENIZER).api ?? window.Tokenizer;
+        img = await new Promise(resolve => {
+            try {
+                api.launch({ name: actor.name, type: 'pc', avatarFilename: src, nameSuffix: '-constellation' }, res => resolve(res?.tokenFilename ?? null));
+            } catch (err) {
+                console.warn(`${MOD} | Tokenizer`, err);
+                resolve(src);
+            }
+        });
+        if (!img) return;
+    }
+    await setChartFields(actor, { formToken: img });
+    if (inForm(actor)) await applyFormToken(actor, true);
+}
+
+export async function clearFormToken(actor) {
+    if (inForm(actor)) await applyFormToken(actor, false);
+    await setChartFields(actor, { formToken: null });
+}
+
 export async function toggleConstellation(actor) {
     actor = resolveActor(actor);
     if (!actor) return;
@@ -360,8 +426,9 @@ export async function refreshForm(actor) {
     const item = formItem(actor);
     if (!item) return;
     const value = item.system.resource?.value ?? 0;
-    await item.delete({ render: false });
-    await actor.createEmbeddedDocuments('Item', [buildFormItem(actor, value)], { keepId: true });
+    // wonderRefresh: rebuilding the form is not leaving/entering it (keeps the form token)
+    await item.delete({ render: false, wonderRefresh: true });
+    await actor.createEmbeddedDocuments('Item', [buildFormItem(actor, value)], { keepId: true, wonderRefresh: true });
 }
 
 export async function adjustAstral(actor, delta, { silent = false } = {}) {
@@ -493,7 +560,9 @@ export class StarChartApp extends HandlebarsApplicationMixin(ApplicationV2) {
             extra: StarChartApp.#onExtra,
             ability: StarChartApp.#onAbility,
             fxStyle: StarChartApp.#onFxStyle,
-            customSky: StarChartApp.#onCustomSky
+            customSky: StarChartApp.#onCustomSky,
+            formToken: StarChartApp.#onFormToken,
+            formTokenClear: StarChartApp.#onFormTokenClear
         }
     };
 
@@ -545,6 +614,7 @@ export class StarChartApp extends HandlebarsApplicationMixin(ApplicationV2) {
             sky,
             viewBox: sky ? `0 0 ${sky.W} ${sky.H}` : '-40 -24 520 640',
             showLabels: sky ? sky.labels : true,
+            formTokenHint: loc(tokenizerActive() ? 'FormToken.HintTokenizer' : 'FormToken.Hint'),
             st,
             stats,
             budget,
@@ -624,6 +694,14 @@ export class StarChartApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const action = formItem(this.actor)?.system.actions.get(target.dataset.id);
         if (!action) return ui.notifications.warn(loc('Stars.NeedForm'));
         await action.use(event);
+    }
+
+    static async #onFormToken() {
+        if (this.actor.isOwner) await chooseFormToken(this.actor);
+    }
+
+    static async #onFormTokenClear() {
+        if (this.actor.isOwner) await clearFormToken(this.actor);
     }
 
     static #onCustomSky() {
