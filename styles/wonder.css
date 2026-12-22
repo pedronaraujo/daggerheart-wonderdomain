@@ -460,7 +460,7 @@
 
 /* Play panel ------------------------------------------------------------------ */
 #wonder-hud {
-  position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 60;
+  position: fixed; left: 50%; bottom: 152px; transform: translateX(-50%); z-index: 60;
   max-width: calc(100vw - 24px); width: max-content; height: auto; pointer-events: auto;
 }
 .wonder-hud-bar {
