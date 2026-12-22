@@ -10,6 +10,7 @@ import * as Misc from './misc.mjs';
 import * as Auto from './automation.mjs';
 import * as Help from './help.mjs';
 import * as Life from './lifecycle.mjs';
+import * as TagTeam from './tag-team.mjs';
 import { syncHud, closeHud } from './hud.mjs';
 import { FX, onFxMessage } from './constellation-fx.mjs';
 
@@ -89,6 +90,7 @@ export function initialize() {
 export async function ready() {
     await loadData();
     registerSocket();
+    TagTeam.install(isResponsible, report);
     syncHud();
     console.log(`${MOD} | Wonder Domain ready`);
 }
@@ -117,6 +119,7 @@ export async function devBoot(base) {
     }
     const lang = await fetch(path(`lang/${game.i18n.lang === 'pt-BR' ? 'pt-BR' : 'en'}.json`)).then(r => r.json());
     foundry.utils.mergeObject(game.i18n.translations, lang);
+    TagTeam.install(isResponsible, report);
     if (canvas?.ready) FX.attach();
     syncHud();
     return 'dev build loaded';
@@ -181,6 +184,7 @@ function registerHooks() {
     });
 
     on('daggerheart.postRollDuality', config => {
+        if (TagTeam.isTagTeamRoll(config)) return; // settled when the Tag Team is finished
         const actor = config?.actor;
         if (game.settings.get(MOD, 'autoAstral') && actor && Stars.inForm(actor))
             Stars.onDualityRoll(config, { binaryFree: Auto.skipAstralForBinary(actor, config) }).catch(report);
@@ -254,6 +258,16 @@ function registerHooks() {
         if (userId === game.user.id && tok.actor && Stars.inForm(tok.actor)) Stars.swapToken(tok, tok.actor, true).catch(report);
     });
 
+    // Tag Team Rolls
+    on('renderTagTeamDialog', (app, element) => TagTeam.onRender(app, element));
+    on('updateActor', (actor, changes) => { if (foundry.utils.hasProperty(changes, `flags.${MOD}`)) TagTeam.refresh(actor); });
+    on('updateItem', item => { if (item.id === FORM_ITEM_ID) TagTeam.refresh(item.parent); });
+
+    // Dice So Nice throws the dice of every chat message: not the ones the module already threw
+    on('diceSoNiceMessagePreProcess', (id, interception) => {
+        if (game.messages.get(id)?.getFlag(MOD, 'diceThrown')) interception.willTrigger3DRoll = false;
+    });
+
     // Rests, end of scene and end of session
     on('closeApplicationV2', app => Life.onDowntimeClosed(app).catch(report));
 
@@ -263,7 +277,10 @@ function registerHooks() {
     // Constellation form effects on the canvas
     on('canvasReady', () => { FX.attach(); syncHud(); });
     on('canvasTearDown', () => FX.detach());
-    on('wonderDomainFx', msg => onFxMessage(msg));
+    on('wonderDomainFx', msg => {
+        if (msg.fx === 'tagTeamDone') TagTeam.settle(msg, isResponsible).catch(report);
+        else onFxMessage(msg);
+    });
     for (const hook of ['createItem', 'deleteItem', 'createToken', 'deleteToken']) on(hook, () => FX.sync());
     on('updateItem', item => { if (item.id === FORM_ITEM_ID) FX.sync(); });
     on('updateActor', (_actor, changes) => { if (foundry.utils.hasProperty(changes, `flags.${MOD}.stars`)) FX.sync(); });

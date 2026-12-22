@@ -17,7 +17,7 @@ export const hasTwistOfFate = actor =>
     hasFlag(actor, 'twistOfFate') || availableItems(actor).some(i => i.name === 'Twist of Fate');
 
 const sharesDream = (actor, ally) => actor.effects.some(e => !e.disabled && e.getFlag(MOD, 'sharedDream')?.includes(ally.uuid));
-const cosmicReady = (actor, ally) =>
+export const cosmicReady = (actor, ally) =>
     Stars.inForm(actor) && hasFlag(actor, 'cosmicHelp') && !Stars.chartState(actor).cosmicUsed.includes(ally.uuid);
 
 function allies(actor) {

@@ -575,7 +575,8 @@ export async function onDualityRoll(config, { binaryFree = false } = {}) {
     if (isFading(actor)) return leaveForm(actor, loc('Stars.OutOfTokens'));
 
     const { success, withHope } = rollOutcome(config);
-    const awaitsDamage = isStandardAttack(config.action) && success !== false;
+    // A finished Tag Team Roll already has its damage
+    const awaitsDamage = isStandardAttack(config.action) && success !== false && !config.damageDone;
     if (awaitsDamage) damagePending.add(actor.uuid);
     else damagePending.delete(actor.uuid);
     const oddsApply = withHope && hasFlag(actor, 'againstTheOdds');
@@ -660,8 +661,8 @@ export function formAbilities(stats) {
     return [
         stats.healAlly && { id: 'wndFormAstrlMend', ...t.healAlly, cost: 2 },
         stats.teleport && { id: 'wndFormStarStep1', ...t.teleport, cost: 1 },
-        stats.extraTarget && { id: 'wndFormTwinStrik', ...t.extraTarget, cost: 1 },
-        stats.vulnerable && { id: 'wndFormStarbreak', ...t.vulnerable, cost: 1 }
+        stats.extraTarget && { id: 'wndFormTwinStrik', ...t.extraTarget, cost: 1, withAttack: true },
+        stats.vulnerable && { id: 'wndFormStarbreak', ...t.vulnerable, cost: 1, withAttack: true }
     ].filter(Boolean);
 }
 

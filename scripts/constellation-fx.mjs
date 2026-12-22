@@ -1,14 +1,15 @@
 /**
- * Animated Constellation form effects on the canvas (PIXI 7):
+ * Animated Constellation form effects on the canvas. The looks themselves are shaders (fx-shaders.mjs).
  *  - a persistent effect around the Stargazer and their Binary Star (Orbit, Constellation or Aura)
- *  - a starlight tether between them, dimmed when the Binary Star is out of range
- *  - the transformation burst, broadcast to every client
+ *  - two strands of starlight between them, that break when the Binary Star is out of range
+ *  - the transformation, broadcast to every client: light falls in, bursts, and a star flies to the Binary Star
  *  - range rings and click-to-pick while the Binary Star window is open
  */
 import { MOD, loc } from './constants.mjs';
 import { hasFlag, broadcastFx } from './util.mjs';
 import * as Stars from './star-chart.mjs';
 import * as Auto from './automation.mjs';
+import { PALETTE, FIELD, BURST, starField, bond, burst, comet, between } from './fx-shaders.mjs';
 
 export const FX_STYLES = [
     { id: 'orbit', icon: 'fa-solid fa-atom' },
@@ -17,9 +18,11 @@ export const FX_STYLES = [
 ];
 export const DEFAULT_STYLE = 'orbit';
 
-const VIOLET = 0xc9b8ff, CYAN = 0x7fd8ff, GOLD = 0xf3c969, ROSE = 0xd86a7c, WHITE = 0xffffff;
+const VIOLET = 0xc9b8ff, CYAN = 0x7fd8ff, GOLD = 0xf3c969, ROSE = 0xd86a7c;
 const TAU = Math.PI * 2;
-const TRANSFORM_MS = 1850;
+/** Transformation, in seconds: the Stargazer's burst (it catches fire at 40%), the star's flight, the Binary Star's burst. */
+const T = { burst: 2.6, flash: 1.04, fly: 1.3, flight: 0.85, answer: 1.6 };
+const TRANSFORM_MS = (T.fly + T.flight) * 1000;
 
 const enabled = () => {
     try { return game.settings.get(MOD, 'constellationFx'); } catch { return true; }
@@ -37,12 +40,6 @@ const wave = (t, period, delay = 0) => 0.5 + 0.5 * Math.sin(((t + delay) / perio
 /*  Drawing helpers                             */
 /* -------------------------------------------- */
 
-function star(g, x, y, r, color, alpha = 1) {
-    g.beginFill(color, 0.16 * alpha); g.drawCircle(x, y, r * 2.8); g.endFill();
-    g.beginFill(color, 0.38 * alpha); g.drawCircle(x, y, r * 1.6); g.endFill();
-    g.beginFill(WHITE, alpha); g.drawCircle(x, y, r); g.endFill();
-}
-
 function dashedCircle(g, r, { color, alpha, width, segments = 40, fill = 0.55 }) {
     const step = TAU / segments;
     g.lineStyle({ width, color, alpha });
@@ -53,122 +50,6 @@ function dashedCircle(g, r, { color, alpha, width, segments = 40, fill = 0.55 })
     }
     g.lineStyle(0);
 }
-
-/** A soft band of light around radius r. */
-function halo(g, r, width, color, alpha) {
-    for (let i = 5; i >= 1; i--) {
-        g.lineStyle({ width: (width * i) / 5, color, alpha: alpha * 0.22 });
-        g.drawCircle(0, 0, r);
-    }
-    g.lineStyle(0);
-}
-
-function dashedLine(g, a, b, { dash, gap, offset = 0, width, color, alpha }) {
-    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
-    if (len < 1) return;
-    const ux = dx / len, uy = dy / len, period = dash + gap;
-    g.lineStyle({ width, color, alpha, cap: 'round' });
-    for (let d = -period + (offset % period); d < len; d += period) {
-        const s0 = Math.max(0, d), s1 = Math.min(len, d + dash);
-        if (s1 <= s0) continue;
-        g.moveTo(a.x + ux * s0, a.y + uy * s0);
-        g.lineTo(a.x + ux * s1, a.y + uy * s1);
-    }
-    g.lineStyle(0);
-}
-
-/* -------------------------------------------- */
-/*  The three looks                             */
-/* -------------------------------------------- */
-
-const LOOKS = {
-    orbit(u) {
-        const c = new PIXI.Container();
-        const glow = new PIXI.Graphics();
-        halo(glow, 40 * u, 22 * u, VIOLET, 0.6);
-        const outer = new PIXI.Container();
-        const g1 = new PIXI.Graphics();
-        dashedCircle(g1, 46 * u, { color: VIOLET, alpha: 0.8, width: Math.max(1.5, 1.2 * u) });
-        [90, 210, 330].forEach((deg, i) => {
-            const a = (deg * Math.PI) / 180;
-            star(g1, Math.cos(a) * 46 * u, -Math.sin(a) * 46 * u, 3.4 * u, i === 2 ? CYAN : VIOLET);
-        });
-        outer.addChild(g1);
-        const inner = new PIXI.Container();
-        const g2 = new PIXI.Graphics();
-        g2.lineStyle({ width: Math.max(1, u), color: CYAN, alpha: 0.45 });
-        g2.drawCircle(0, 0, 35 * u);
-        g2.lineStyle(0);
-        star(g2, 0, -35 * u, 2.5 * u, CYAN);
-        star(g2, 0, 35 * u, 2.5 * u, GOLD);
-        inner.addChild(g2);
-        c.addChild(glow, outer, inner);
-        return {
-            c, tick: t => {
-                outer.rotation = (t / 8) * TAU;
-                inner.rotation = -(t / 5) * TAU;
-            }
-        };
-    },
-
-    constellation(u) {
-        const c = new PIXI.Container();
-        const R = 56 * u;
-        const P = [[50, 4], [90, 30], [82, 80], [40, 95], [9, 62], [18, 20]].map(([x, y]) => ({ x: ((x - 50) / 50) * R, y: ((y - 50) / 50) * R }));
-        const lines = new PIXI.Graphics();
-        lines.beginFill(VIOLET, 0.1);
-        lines.lineStyle({ width: Math.max(1, u), color: VIOLET, alpha: 0.65 });
-        lines.drawPolygon(P.flatMap(p => [p.x, p.y]));
-        lines.endFill();
-        lines.lineStyle({ width: Math.max(1, 0.8 * u), color: CYAN, alpha: 0.35 });
-        lines.moveTo(P[0].x, P[0].y); lines.lineTo(P[3].x, P[3].y);
-        lines.moveTo(P[5].x, P[5].y); lines.lineTo(P[2].x, P[2].y);
-        lines.lineStyle(0);
-        const colors = [WHITE, VIOLET, WHITE, CYAN, WHITE, GOLD];
-        const timing = [[1.8, 0], [2.1, 0.3], [1.6, 0.7], [2.3, 0.2], [1.9, 0.9], [2, 0.5]];
-        const stars = P.map((p, i) => {
-            const g = new PIXI.Graphics();
-            star(g, 0, 0, (i % 2 ? 2.6 : 3.2) * u, colors[i]);
-            g.position.set(p.x, p.y);
-            return g;
-        });
-        c.addChild(lines, ...stars);
-        return {
-            c, tick: t => {
-                c.rotation = (t / 26) * TAU;
-                stars.forEach((s, i) => (s.alpha = 0.3 + 0.7 * wave(t, timing[i][0], timing[i][1])));
-            }
-        };
-    },
-
-    aura(u) {
-        const c = new PIXI.Container();
-        const ring = new PIXI.Graphics();
-        halo(ring, 38 * u, 30 * u, VIOLET, 1);
-        halo(ring, 30 * u, 12 * u, CYAN, 0.45);
-        ring.lineStyle({ width: Math.max(1, u), color: VIOLET, alpha: 0.55 });
-        ring.drawCircle(0, 0, 42 * u);
-        ring.lineStyle(0);
-        const sparks = [[-20, 2, VIOLET, 2.2, 0], [16, 8, CYAN, 2.6, 0.6], [-4, 14, GOLD, 2, 1.1], [26, -6, VIOLET, 2.4, 1.6]].map(([x, y, col, period, delay]) => {
-            const g = new PIXI.Graphics();
-            star(g, 0, 0, 2.8 * u, col);
-            return { g, x: x * u, y: y * u, period, delay };
-        });
-        c.addChild(ring, ...sparks.map(s => s.g));
-        return {
-            c, tick: t => {
-                const k = wave(t, 2.4);
-                ring.scale.set(0.88 + 0.24 * k);
-                ring.alpha = 0.55 + 0.4 * k;
-                for (const s of sparks) {
-                    const p = (((t + s.delay) % s.period) + s.period) % s.period / s.period;
-                    s.g.position.set(s.x, s.y + 6 * u - 40 * u * p);
-                    s.g.alpha = p < 0.3 ? p / 0.3 : 1 - (p - 0.3) / 0.7;
-                }
-            }
-        };
-    }
-};
 
 function makeChip(text, inRange, u) {
     const PreciseText = foundry.canvas?.containers?.PreciseText ?? PIXI.Text;
@@ -194,33 +75,51 @@ function makeChip(text, inRange, u) {
 /*  Manager                                     */
 /* -------------------------------------------- */
 
+/** A stable number for a token, so its sky never changes. */
+const seedOf = id => [...String(id)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) / 100;
+const radiusOf = tok => Math.max(tok.w, tok.h) / 2;
+
 class ConstellationFX {
+    /** behind the tokens */
     layer = null;
+    /** in front of the tokens: orbits and bursts */
+    top = null;
     entries = new Map();
     hold = new Map();
     bursts = [];
     picker = null;
-    t = performance.now() / 1000;
+    #start = performance.now();
     #tick = null;
     #syncTimer = null;
+    #last = 0;
+
+    get now() { return (performance.now() - this.#start) / 1000; }
 
     attach() {
         this.detach();
         if (!canvas?.ready) return;
-        const layer = new PIXI.Container();
-        layer.eventMode = 'none';
-        layer.sortableChildren = true;
-        // Inside the primary group, just beneath the tokens; fall back to the interface group
+        const make = () => {
+            const c = new PIXI.Container();
+            c.eventMode = 'none';
+            c.sortableChildren = true;
+            return c;
+        };
+        this.layer = make();
+        this.top = make();
+        // Inside the primary group, just beneath and just above the tokens; fall back to the interface group
         const primary = canvas.primary;
         const SORT = primary?.constructor?.SORT_LAYERS;
-        if (primary && SORT?.TOKENS !== undefined) {
-            layer.elevation = 0;
-            layer.sortLayer = SORT.TOKENS - 1;
-            layer.sort = 0;
-            layer.zIndex = 0;
-            primary.addChild(layer);
-        } else canvas.interface.addChild(layer);
-        this.layer = layer;
+        const place = (c, sortLayer) => {
+            if (primary && SORT?.TOKENS !== undefined) {
+                Object.assign(c, { elevation: 0, sortLayer, sort: 0, zIndex: 0 });
+                primary.addChild(c);
+            } else canvas.interface.addChild(c);
+        };
+        place(this.layer, (SORT?.TOKENS ?? 0) - 1);
+        place(this.top, (SORT?.TOKENS ?? 0) + 1);
+        // The time in the shaders stays small, or their noise loses precision
+        this.#start = performance.now();
+        this.#last = 0;
         this.#tick = () => this.#update();
         canvas.app.ticker.add(this.#tick);
         this.sync();
@@ -232,10 +131,14 @@ class ConstellationFX {
         this.clearPicker();
         for (const e of this.entries.values()) this.#destroyEntry(e);
         this.entries.clear();
-        for (const b of this.bursts) b.g.destroy();
+        for (const b of this.bursts) this.#kill(b.m);
         this.bursts = [];
-        if (this.layer && !this.layer.destroyed) this.layer.destroy({ children: true });
-        this.layer = null;
+        for (const l of [this.layer, this.top]) if (l && !l.destroyed) l.destroy({ children: true });
+        this.layer = this.top = null;
+    }
+
+    #kill(o) {
+        if (o && !o.destroyed) o.destroy({ children: true });
     }
 
     /** Debounced rebuild from the current documents. */
@@ -256,7 +159,9 @@ class ConstellationFX {
                 const btok = binary && binary !== actor ? Auto.tokenOf(binary) : null;
                 const inRange = btok ? Auto.binaryInRange(actor) : true;
                 const style = styleOf(actor);
-                want.set(tok.id, { tok, btok, inRange, style, sig: `${style}|${btok?.id ?? ''}|${inRange}|${tok.w}` });
+                // The ring of stars of the "Constellation" look has as many stars as the character marked
+                const count = Stars.chartState(actor).marked.length;
+                want.set(tok.id, { tok, btok, inRange, style, count, sig: `${style}|${btok?.id ?? ''}|${count}|${tok.w}|${btok?.w ?? ''}` });
             }
         }
         for (const [id, e] of this.entries) {
@@ -266,43 +171,57 @@ class ConstellationFX {
                 this.entries.delete(id);
             }
         }
-        for (const [id, w] of want) if (!this.entries.has(id)) this.entries.set(id, this.#build(w));
+        for (const [id, w] of want) {
+            const e = this.entries.get(id);
+            if (!e) this.entries.set(id, this.#build(w));
+            else if (e.inRange !== w.inRange) {
+                // The light goes out (or comes back) little by little, see #update
+                e.inRange = w.inRange;
+                this.#chip(e);
+            }
+        }
+        // Tokens in flight are drawn above elevation 0: the front layer follows the highest one
+        if (this.top && 'elevation' in this.top) {
+            const up = Math.max(0, ...[...want.values()].flatMap(w => [w.tok, w.btok]).filter(Boolean).map(t => t.document.elevation ?? 0));
+            if (this.top.elevation !== up) {
+                this.top.elevation = up;
+                if (canvas.primary) canvas.primary.sortDirty = true;
+            }
+        }
     }
 
     #build(w) {
-        const u = unit();
-        const e = { ...w, born: performance.now() / 1000, parts: [] };
+        const e = { ...w, born: this.now, link: w.inRange ? 1 : 0, parts: [] };
         if (w.btok) {
-            e.tether = new PIXI.Graphics();
-            e.tether.zIndex = 0;
-            this.layer.addChild(e.tether);
+            e.bond = bond(PALETTE.gold, PALETTE.cyan);
+            e.bond.zIndex = 0;
+            this.layer.addChild(e.bond);
         }
-        for (const [tok, dim] of [[w.tok, false], [w.btok, !w.inRange]]) {
+        for (const [tok, color] of [[w.tok, PALETTE.gold], [w.btok, PALETTE.cyan]]) {
             if (!tok) continue;
-            const scale = Math.max(tok.document.width, tok.document.height);
-            const look = LOOKS[w.style](u * scale);
-            look.c.zIndex = 1;
-            if (dim) {
-                const desat = new PIXI.ColorMatrixFilter();
-                desat.desaturate();
-                look.c.filters = [desat];
-                look.dim = true;
-            }
-            this.layer.addChild(look.c);
-            e.parts.push({ tok, look });
+            const f = starField({ style: w.style, colorA: color, colorB: PALETTE.violet, seed: seedOf(tok.id), count: w.count });
+            f.back.zIndex = 1;
+            this.layer.addChild(f.back);
+            if (f.front) this.top.addChild(f.front);
+            e.parts.push({ tok, meshes: [f.back, f.front].filter(Boolean) });
         }
-        if (w.btok) {
-            e.chip = makeChip(loc(w.inRange ? 'Fx.InRange' : 'Fx.OutRange'), w.inRange, u);
-            e.chip.zIndex = 2;
-            this.layer.addChild(e.chip);
-        }
+        this.#chip(e);
         return e;
     }
 
+    #chip(e) {
+        this.#kill(e.chip);
+        e.chip = null;
+        if (!e.btok) return;
+        e.chip = makeChip(loc(e.inRange ? 'Fx.InRange' : 'Fx.OutRange'), e.inRange, unit());
+        e.chip.zIndex = 2;
+        this.top.addChild(e.chip);
+    }
+
     #destroyEntry(e) {
-        for (const p of e.parts) if (!p.look.c.destroyed) p.look.c.destroy({ children: true });
-        if (e.tether && !e.tether.destroyed) e.tether.destroy();
-        if (e.chip && !e.chip.destroyed) e.chip.destroy({ children: true });
+        for (const p of e.parts) p.meshes.forEach(m => this.#kill(m));
+        this.#kill(e.bond);
+        this.#kill(e.chip);
     }
 
     #visible(tok) {
@@ -313,43 +232,34 @@ class ConstellationFX {
 
     #update() {
         if (!this.layer || this.layer.destroyed) return;
-        this.t = performance.now() / 1000;
-        const t = this.t, u = unit();
+        const t = this.now, dt = Math.min(0.1, t - this.#last);
+        this.#last = t;
         let stale = false;
         for (const e of this.entries.values()) {
-            const fade = ease((t - e.born) / 0.6);
+            if (e.parts.some(p => p.tok.destroyed)) { stale = true; continue; }
+            const age = t - e.born;
+            e.link += ((e.inRange ? 1 : 0) - e.link) * (1 - Math.exp(-dt * 3.2));
             const shown = e.parts.map(p => this.#visible(p.tok));
-            for (let i = 0; i < e.parts.length; i++) {
-                const { tok, look } = e.parts[i];
-                if (tok.destroyed) { stale = true; continue; }
-                const c = tok.center;
-                look.c.position.set(c.x, c.y);
-                look.c.visible = shown[i];
-                look.c.alpha = fade * (look.dim ? 0.3 : 1);
-                look.tick(t);
-            }
-            if (e.tether && e.parts.length === 2 && !e.parts[1].tok.destroyed && !e.parts[0].tok.destroyed) {
-                const a = e.parts[0].tok.center, b = e.parts[1].tok.center;
-                const g = e.tether;
-                g.clear();
-                g.visible = shown[0] && shown[1];
-                g.alpha = fade;
-                if (e.inRange) {
-                    g.lineStyle({ width: 6 * u, color: VIOLET, alpha: 0.14 });
-                    g.moveTo(a.x, a.y); g.lineTo(b.x, b.y);
-                    g.lineStyle(0);
-                    dashedLine(g, a, b, { dash: 10 * u, gap: 6 * u, offset: ((t / 0.6) * 16 * u), width: 2 * u, color: VIOLET, alpha: 0.95 });
-                    for (const [phase, col] of [[0, VIOLET], [0.5, CYAN]]) {
-                        const p = ((t / 2.4) + phase) % 1;
-                        star(g, a.x + (b.x - a.x) * p, a.y + (b.y - a.y) * p, 2.8 * u, col);
-                    }
-                } else {
-                    dashedLine(g, a, b, { dash: 5 * u, gap: 8 * u, width: 2.6 * u, color: ROSE, alpha: 0.85 });
+            e.parts.forEach(({ tok, meshes }, i) => {
+                const c = tok.center, r = radiusOf(tok);
+                for (const m of meshes) {
+                    m.position.set(c.x, c.y);
+                    m.scale.set(r * FIELD);
+                    m.visible = shown[i];
+                    Object.assign(m.shader.uniforms, { uTime: t, uBorn: age, uLink: i ? e.link : 1 });
                 }
-                const bt = e.parts[1].tok;
-                e.chip.position.set(b.x, b.y - bt.h / 2 - 14 * u);
+            });
+            if (e.bond) {
+                const [a, b] = e.parts.map(p => p.tok);
+                const u = Math.min(radiusOf(a), radiusOf(b));
+                between(e.bond, a.center, b.center, u);
+                e.bond.visible = shown[0] && shown[1];
+                Object.assign(e.bond.shader.uniforms, {
+                    uTime: t, uLink: e.link, uGrow: 1.1 * ease(age / 0.9), uRadii: [radiusOf(a) / u, radiusOf(b) / u]
+                });
+                e.chip.position.set(b.center.x, b.center.y - b.h / 2 - 16 * unit());
                 e.chip.visible = shown[1];
-                e.chip.alpha = fade;
+                e.chip.alpha = ease((age - 0.5) / 0.6);
             }
         }
         if (stale) this.sync();
@@ -361,60 +271,45 @@ class ConstellationFX {
 
     /** Play the transformation for a Stargazer token (and its Binary Star token) on this client. */
     playTransform(sgTokenId, binTokenId) {
-        if (!this.layer || !enabled()) return;
+        if (!this.top || !enabled()) return;
         const sg = canvas.tokens.get(sgTokenId);
         if (!sg) return;
         const bin = binTokenId ? canvas.tokens.get(binTokenId) : null;
-        if (sg.actor) this.hold.set(sg.actor.id, Date.now() + TRANSFORM_MS);
-        const u = unit(), t = performance.now() / 1000;
-        const ring = (tok, color, delay, duration) => {
-            const g = new PIXI.Graphics();
-            g.lineStyle({ width: 2.4 * u, color, alpha: 1 });
-            g.drawCircle(0, 0, 24 * u * Math.max(tok.document.width, tok.document.height));
-            g.zIndex = 3;
-            g.visible = false;
-            this.layer.addChild(g);
-            this.bursts.push({ g, kind: 'ring', tok, start: t + delay, duration });
+        const t = this.now, wait = bin ? TRANSFORM_MS : T.flash * 1000;
+        if (sg.actor) this.hold.set(sg.actor.id, Date.now() + wait);
+        const add = (m, data) => {
+            m.zIndex = 3;
+            m.visible = false;
+            this.top.addChild(m);
+            this.bursts.push({ m, from: 0, ...data });
         };
-        ring(sg, GOLD, 0, 1);
-        ring(sg, VIOLET, 0.25, 1.2);
+        add(burst(PALETTE.gold, PALETTE.violet, seedOf(sg.id)), { tok: sg, size: BURST, start: t, duration: T.burst });
         if (bin) {
-            const g = new PIXI.Graphics();
-            g.zIndex = 3;
-            g.visible = false;
-            this.layer.addChild(g);
-            this.bursts.push({ g, kind: 'comet', from: sg, to: bin, start: t + 0.45, duration: 0.8 });
-            ring(bin, VIOLET, 1.2, 1);
+            add(comet(PALETTE.gold, PALETTE.cyan), { tok: sg, to: bin, start: t + T.fly, duration: T.flight });
+            // The Binary Star only answers: its burst starts already alight
+            add(burst(PALETTE.cyan, PALETTE.violet, seedOf(bin.id)), { tok: bin, size: BURST * 0.72, start: t + T.fly + T.flight - 0.05, duration: T.answer, from: 0.4 });
         }
-        setTimeout(() => this.sync(0), TRANSFORM_MS + 20);
+        setTimeout(() => this.sync(0), wait + 20);
     }
 
     #updateBursts(t) {
-        const u = unit();
         this.bursts = this.bursts.filter(b => {
             const p = (t - b.start) / b.duration;
-            if (p >= 1 || b.g.destroyed) {
-                if (!b.g.destroyed) b.g.destroy();
+            if (p >= 1 || b.m.destroyed || b.tok.destroyed || b.to?.destroyed) {
+                this.#kill(b.m);
                 return false;
             }
             if (p < 0) return true;
-            b.g.visible = true;
-            if (b.kind === 'ring') {
-                const c = b.tok.center;
-                b.g.position.set(c.x, c.y);
-                b.g.scale.set(0.2 + 3.2 * ease(p));
-                b.g.alpha = 1 - p;
+            const u = b.m.shader.uniforms;
+            u.uTime = t;
+            u.uP = b.from + (1 - b.from) * p;
+            if (b.to) {
+                between(b.m, b.tok.center, b.to.center, radiusOf(b.tok));
+                b.m.visible = this.#visible(b.tok) && this.#visible(b.to);
             } else {
-                const a = b.from.center, z = b.to.center, q = p * p;
-                const x = a.x + (z.x - a.x) * q, y = a.y + (z.y - a.y) * q;
-                b.g.clear();
-                b.g.lineStyle({ width: 2 * u, color: VIOLET, alpha: 0.25 });
-                b.g.moveTo(a.x, a.y); b.g.lineTo(z.x, z.y);
-                b.g.lineStyle({ width: 4 * u, color: VIOLET, alpha: 0.5 });
-                b.g.moveTo(a.x + (z.x - a.x) * Math.max(0, q - 0.15), a.y + (z.y - a.y) * Math.max(0, q - 0.15));
-                b.g.lineTo(x, y);
-                b.g.lineStyle(0);
-                star(b.g, x, y, 6 * u, VIOLET);
+                b.m.position.set(b.tok.center.x, b.tok.center.y);
+                b.m.scale.set(radiusOf(b.tok) * b.size);
+                b.m.visible = this.#visible(b.tok);
             }
             return true;
         });
@@ -430,7 +325,7 @@ class ConstellationFX {
      */
     showPicker(sgTok, candidates, onPick) {
         this.clearPicker();
-        if (!this.layer || !sgTok) return;
+        if (!this.top || !sgTok) return;
         const u = unit();
         const g = new PIXI.Graphics();
         g.zIndex = 4;
@@ -453,7 +348,7 @@ class ConstellationFX {
         }
         const marks = new PIXI.Graphics();
         marks.zIndex = 4;
-        this.layer.addChild(g, marks);
+        this.top.addChild(g, marks);
         const handler = event => {
             const pos = event.getLocalPosition?.(canvas.stage) ?? event.data?.getLocalPosition?.(canvas.stage);
             if (!pos) return;
