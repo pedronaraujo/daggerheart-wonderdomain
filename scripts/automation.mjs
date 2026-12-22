@@ -2,10 +2,12 @@
  * Automation for passive features and the follow-up of domain card actions.
  * Native system actions pay the costs and roll; these handlers apply what the card says happens next.
  */
-import { MOD, SPECIAL, FORM_ITEM_ID, loc } from './constants.mjs';
+import { MOD, SPECIAL, loc } from './constants.mjs';
 import {
-    hasFlag, flagValues, spellcast, gain, chatCard, roll, asOwner, escape, wonderTouchedActive, hopeValue, randomId
+    hasFlag, spellcast, gain, chatCard, roll, asOwner, escape, wonderTouchedActive, hopeValue
 } from './util.mjs';
+import { targetActor, rollOutcome, isReaction, addToRoll, hopeFearAutomated, changeFear } from './compat.mjs';
+import { offerTwist } from './help.mjs';
 import * as Stars from './star-chart.mjs';
 import * as Ench from './enchanting.mjs';
 
@@ -13,8 +15,7 @@ import * as Ench from './enchanting.mjs';
 /*  Helpers                                     */
 /* -------------------------------------------- */
 
-const targetActors = config =>
-    (config?.targets ?? []).map(t => fromUuidSync(t.actorId)).filter(a => a instanceof Actor);
+const targetActors = config => (config?.targets ?? []).map(targetActor).filter(Boolean);
 
 /** Targets of the action, or the user's targeted tokens, or (optionally) the actor itself. */
 function resolveTargets(action, config, { includeSelf = false, fallbackSelf = true } = {}) {
@@ -24,15 +25,6 @@ function resolveTargets(action, config, { includeSelf = false, fallbackSelf = tr
     if (!list.length && fallbackSelf) list = [action.actor];
     return [...new Set(list)];
 }
-
-const succeeded = (config, difficulty) => {
-    const r = config?.evaluated;
-    if (!r) return true;
-    if (r.isCritical) return true;
-    if (difficulty) return r.total >= difficulty;
-    if (config.roll?.success !== undefined) return Boolean(config.roll.success);
-    return (config.targets ?? []).some(t => t.hitResult?.success);
-};
 
 const effectBase = (name, img, { changes = [], statuses = [], description = '', duration = 'temporary', flags = {} } = {}) => ({
     name,
@@ -49,43 +41,65 @@ const effectBase = (name, img, { changes = [], statuses = [], description = '', 
 const chg = (key, value, type = 'add') => ({ key, type, value, priority: null, phase: 'initial' });
 
 /** Give a creature an effect that lasts until its next action roll. */
-export async function grantNextRoll(target, { name, img, bonus = 0, changes = [], onHope = null, onFear = null, source = null }) {
+export async function grantNextRoll(target, { name, img, bonus = 0, changes = [], onHope = null, onFear = null, source = null, help = 0, twist = false }) {
     const all = [...changes];
     if (bonus) all.push(chg('system.bonuses.roll.bonus', bonus));
     const data = effectBase(name, img, {
         changes: all,
         description: `<p>${loc('Auto.NextRollHint')}</p>`,
-        flags: { nextRoll: { onHope, onFear, source } }
+        flags: { nextRoll: { onHope, onFear, source, help, twist } }
     });
     await asOwner(target, 'create', { type: 'ActiveEffect', data: [data] });
 }
 
-/** After a duality roll: resolve and remove "until your next roll" effects on the roller. */
+/**
+ * On a duality roll: resolve and remove "until your next roll" effects on the roller.
+ * The resource changes go in before anything is awaited, while the system is still building the roll's own.
+ */
 export async function consumeNextRoll(config) {
     const actor = config?.actor;
-    if (!actor?.isOwner) return;
-    if (config.actionType === 'reaction' || config.roll?.type === 'reaction') return;
+    if (!actor?.isOwner || config.companion || isReaction(config)) return;
     const effects = actor.effects.filter(e => e.getFlag(MOD, 'nextRoll'));
     if (!effects.length) return;
-    const r = config.evaluated;
+    const { withHope, withFear, isCritical } = rollOutcome(config);
+    const cards = [], twists = [];
     for (const e of effects) {
         const nr = e.getFlag(MOD, 'nextRoll');
-        const notes = [];
-        if (r?.withHope || r?.isCritical) {
-            if (nr.onHope === 'clearStress') {
-                await gain(actor, { stress: 1 });
-                notes.push(loc('Auto.DreamClarity', { name: escape(actor.name) }));
-            }
-        } else if (r?.withFear) {
+        if ((withHope || isCritical) && nr.onHope === 'clearStress') {
+            if (!addToRoll(config, 'stress', -1)) await gain(actor, { stress: 1 });
+            cards.push([e, loc('Auto.DreamClarity', { name: escape(actor.name) })]);
+        } else if (withFear && !isCritical) {
             if (nr.onFear === 'gmFear') {
-                await ui.resources?.updateFear?.((ui.resources.currentFear ?? 0) + 1);
-                notes.push(loc('Auto.DreamDisturbing', { name: escape(actor.name) }));
+                if (!addToRoll(config, 'fear', 1)) await changeFear(1);
+                cards.push([e, loc('Auto.DreamDisturbing', { name: escape(actor.name) })]);
             }
+            if (nr.twist) twists.push(nr.source);
         }
-        await e.delete();
-        if (notes.length)
-            await chatCard(actor, { title: e.name, img: e.img, body: notes.map(n => `<p>${n}</p>`).join('') });
     }
+    await actor.deleteEmbeddedDocuments('ActiveEffect', effects.map(e => e.id).filter(id => actor.effects.has(id)));
+    for (const [e, text] of cards) await chatCard(actor, { title: e.name, img: e.img, body: `<p>${text}</p>`, compact: true });
+    for (const helper of twists) await offerTwist(helper, actor);
+}
+
+/** Fearless enchantment: on a successful attack with Fear, a 6 on a d6 keeps the GM from gaining it. */
+export async function fearless(config) {
+    const item = config?.action?.item;
+    if (item?.type !== 'weapon' || isReaction(config) || !item.effects.some(e => e.name?.startsWith('Fearless'))) return;
+    const { success, withFear } = rollOutcome(config);
+    if (!withFear || success === false) return;
+    // Rolled at once, so the Fear can still be taken out of the roll being resolved
+    const die = new foundry.dice.terms.Die({ number: 1, faces: 6, results: [{ result: Math.ceil(CONFIG.Dice.randomUniform() * 6), active: true }] });
+    die._evaluated = true;
+    const r = Roll.fromTerms([die]);
+    const saved = r.total === 6;
+    if (saved && hopeFearAutomated() && !addToRoll(config, 'fear', -1)) await changeFear(-1);
+    await chatCard(config.actor, {
+        title: 'Fearless',
+        img: 'icons/magic/fire/flame-burning-eye.webp',
+        body: `<p>${loc(saved ? 'Ench.FearlessYes' : 'Ench.FearlessNo')}</p>`,
+        rolls: [r],
+        compact: true
+    });
 }
 
 /* -------------------------------------------- */
@@ -228,7 +242,7 @@ const POST = {
     },
 
     async [SPECIAL.breakthrough](action, config) {
-        if (!succeeded(config, 16)) return;
+        if (rollOutcome(config, { difficulty: 16 }).success === false) return;
         await action.item.update({ 'system.inVault': true });
         await chatCard(action.actor, {
             title: 'Breakthrough',
@@ -307,24 +321,29 @@ async function applySelfEffects(action) {
     if (toCreate.length) await actor.createEmbeddedDocuments('ActiveEffect', toCreate);
 }
 
-/** Fidgety Bolt leaps: read the Hope and Fear dice of the cast. */
-async function fidgetyLeaps(action, config) {
+/** Damage already announced for a message, so a reroll of the same damage is not told twice. */
+const leaped = new Set();
+
+/** Fidgety Bolt: when its damage is rolled, a Hope or Fear die of 8 or more leaps for half of that same damage. */
+export async function fidgetyLeaps(config) {
+    const item = config?.item ?? config?.action?.item;
+    const main = config?.damage?.main;
+    if (!item?.getFlag?.(MOD, 'fidgety') || !main || !config.actor?.isOwner) return;
     const r = config.evaluated;
-    if (!r || !succeeded(config)) return;
-    const hope = r.dHope?.total ?? 0;
-    const fear = r.dFear?.total ?? 0;
+    const hope = r?.dHope?.total ?? 0;
+    const fear = r?.dFear?.total ?? 0;
+    const key = config.source?.message ?? config.message?.id;
+    if (key && leaped.has(key)) return;
     const leaps = [];
     if (hope >= 8) leaps.push(loc('Auto.FidgetyHope', { n: hope }));
     if (fear >= 8) leaps.push(loc('Auto.FidgetyFear', { n: fear }));
     if (!leaps.length) return;
-    const prof = action.actor.system.proficiency ?? 1;
-    const dmg = await roll(`${prof}d8 + 8`);
-    const half = Math.floor(dmg.total / 2);
-    await chatCard(action.actor, {
-        title: 'Fidgety Bolt — Leap',
-        img: action.item.img,
-        body: `${leaps.map(l => `<p>⚡ ${l}</p>`).join('')}<p class="wonder-big">${half}</p><p>${loc('Auto.FidgetyHalf', { total: dmg.total, half })}</p>`,
-        rolls: [dmg]
+    if (key) leaped.add(key);
+    const half = Math.floor(main.total / 2);
+    await chatCard(config.actor, {
+        title: 'Fidgety Bolt',
+        img: item.img,
+        body: `${leaps.map(l => `<p>⚡ ${l}</p>`).join('')}<p class="wonder-big">${half}</p><p>${loc('Auto.FidgetyHalf', { total: main.total, half })}</p>`
     });
 }
 
@@ -333,8 +352,6 @@ export async function afterAction(action, config) {
     const id = action?.id ?? action?._id;
     const handler = POST[id];
     if (handler) return handler(action, config);
-    if (action?.item?.getFlag?.(MOD, 'fidgety') && action.type === 'attack' && action.roll?.type === 'spellcast')
-        return fidgetyLeaps(action, config);
 }
 
 /* -------------------------------------------- */
@@ -426,7 +443,7 @@ export async function syncBinaryStar(stargazer) {
     if (!existing) {
         const data = effectBase(`Binary Star — ${stargazer.name}`, 'icons/magic/light/projectiles-star-purple.webp', {
             changes: [chg('system.evasion', 1)],
-            description: `<p>${loc('Auto.BinaryHint', { name: escape(stargazer.name), range: binaryRange(stargazer) === 'far' ? 'Far' : 'Close' })}</p>`,
+            description: `<p>${loc('Auto.BinaryHint', { name: escape(stargazer.name), range: loc(`Range.${binaryRange(stargazer)}`) })}</p>`,
             duration: '',
             flags: { binaryOf: stargazer.uuid }
         });
@@ -456,22 +473,33 @@ export async function onDamageTaken(actor, updates) {
     }
 }
 
+/** @returns {Promise<boolean>} whether the pull happened */
 export async function gravityPull(stargazer, target) {
-    if (Stars.astral(stargazer) < 2) return ui.notifications.warn(loc('Auto.GravityNoTokens'));
+    if (!(target instanceof Actor)) return false;
+    if (Stars.astral(stargazer) < 2) {
+        ui.notifications.warn(loc('Auto.GravityNoTokens'));
+        return false;
+    }
     await Stars.adjustAstral(stargazer, -2);
     await target.modifyResource([{ key: 'hitPoints', value: -1, enabled: true }]);
     const ts = tokenOf(stargazer), tt = tokenOf(target);
-    if (ts && tt && (ts.isOwner || game.user.isGM) && tt.document.isOwner) {
-        // pull the Binary Star next to the Stargazer
-        const dx = Math.sign(tt.document.x - ts.document.x) * canvas.grid.size;
-        const dy = Math.sign(tt.document.y - ts.document.y) * canvas.grid.size;
-        await tt.document.update({ x: ts.document.x + dx, y: ts.document.y + dy });
+    if (ts && tt && !withinRange(stargazer, target, 'melee')) {
+        // Next to the Stargazer, on the side the Binary Star came from (through the GM if the player does not own it)
+        const from = tt.document._source, to = ts.document._source, size = canvas.grid.size;
+        const dx = Math.sign(from.x - to.x), dy = Math.sign(from.y - to.y);
+        await asOwner(tt.document, 'update', {
+            data: {
+                x: to.x + (dx > 0 ? ts.document.width : dx < 0 ? -tt.document.width : 0) * size,
+                y: to.y + (dy > 0 ? ts.document.height : dy < 0 ? -tt.document.height : 0) * size
+            }
+        });
     }
     await chatCard(stargazer, {
         title: 'Gravity Pull',
         img: 'icons/magic/sonic/projectile-sound-rings-wave.webp',
         body: `<p>${loc('Auto.GravityDone', { name: escape(target.name) })}</p>`
     });
+    return true;
 }
 
 /* -------------------------------------------- */
@@ -509,7 +537,7 @@ export async function syncRecall(actor) {
         if (active && original === undefined) {
             updates.push({ _id: card.id, 'system.recallCost': Math.max(0, card.system.recallCost - 1), [`flags.${MOD}.baseRecall`]: card.system.recallCost });
         } else if (!active && original !== undefined) {
-            updates.push({ _id: card.id, 'system.recallCost': original, [`flags.${MOD}.-=baseRecall`]: null });
+            updates.push({ _id: card.id, 'system.recallCost': original, [`flags.${MOD}.baseRecall`]: _del });
         }
     }
     if (updates.length) await actor.updateEmbeddedDocuments('Item', updates);
@@ -524,4 +552,3 @@ export function skipAstralForBinary(stargazer, config) {
     return isStandard && binaryInRange(stargazer);
 }
 
-export { FORM_ITEM_ID, randomId, flagValues };

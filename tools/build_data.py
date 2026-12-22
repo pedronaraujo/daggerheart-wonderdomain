@@ -954,7 +954,7 @@ def classes_and_subclasses():
                       p("Roll an additional Glimpse die in the beginning of a session.",
                         "When you Help an Ally while in Constellation form and they roll with Fear, you may spend an "
                         "Astral token to change the result to a roll with Hope instead."),
-                      folder=fs_star["_id"], flags={MOD: {"glimpseExtra": 1}}))
+                      folder=fs_star["_id"], flags={MOD: {"glimpseExtra": 1, "twistOfFate": True}}))
     clair = base_item("sub.clairvoyant", "Clairvoyant", "subclass", art("sub-clairvoyant-specialization"), {
         "description": p("Play the Clairvoyant if you want to use the stars as guidance to help your allies."),
         "spellcastingTrait": "instinct",
@@ -1113,7 +1113,22 @@ def journal(cards, cls_docs, sub_docs):
         "<p><strong>Standard attack:</strong> Melee · Spellcast trait · d6 magic damage using your Proficiency. "
         "Range steps: Melee → Very Close → Close → Far → Very Far. Die steps: d6 → d8 → d10 → d12.</p>"
         "<p>Abra a Carta Estelar pela ação <em>Open Star Chart</em> da feature Star Chart, pelo botão ✦ Wonder da ficha "
-        "ou pela macro do compêndio.</p>"
+        "ou pela macro do compêndio. Passe o mouse em uma estrela para ver o que ela muda e o caminho até ela.</p>"
+    )
+
+    play_page = (
+        "<h3>Painel de jogo</h3><p>Aparece sozinho sobre o mapa enquanto você está na forma de Constelação ou tem "
+        "encantamentos ativos: Astral tokens, ataque padrão, habilidades, Empyrean Call, Binary Star, dado de Explosão "
+        "e <em>Ajudar aliado</em>. Arraste pela alça à esquerda; a seta à direita recolhe.</p>"
+        "<h3>Ajudar um aliado</h3><p>Use <strong>antes</strong> de o aliado rolar. Gasta 1 Hope, rola um d6 e soma o "
+        "resultado na próxima action roll dele. Com <em>Shared Dreams</em>, rola dois dados e fica com o maior. Na forma "
+        "de Constelação, <em>Cosmic Help</em> deixa o próximo Empyrean Call 1 Hope mais barato (uma vez por descanso para "
+        "cada aliado) e, com <em>Twist of Fate</em>, se o aliado rolar com Fear aparece no chat o botão para virar a rolagem.</p>"
+        "<h3>O que termina sozinho</h3><ul><li><strong>Fim da cena</strong> (GM: menu Daggerheart → renovar Scene): encantamentos.</li>"
+        "<li><strong>Descanso curto ou longo</strong> (janela de descanso do sistema, com todos os movimentos escolhidos): "
+        "encantamentos, usos de Cosmic Help e slots de armadura da Constelação.</li>"
+        "<li><strong>Descanso longo</strong>: também as cópias da Bancada de Engenhocas.</li>"
+        "<li><strong>Fim da sessão</strong> (GM: renovar Session): Glimpse dice não usados.</li></ul>"
     )
 
     pages = [
@@ -1122,6 +1137,7 @@ def journal(cards, cls_docs, sub_docs):
         page("enchantments", "Magical Enchantments", ench_rows, 300000),
         page("stargazer", "Stargazer", cls_page(classes["stargazer"], star_subs), 400000),
         page("starchart", "Star Chart", star_page, 500000),
+        page("play", "Durante o jogo", play_page, 600000),
     ]
     return [{"_id": jid, "name": "Wonder Domain — Guide", "folder": None, "categories": [], "sort": 0, "flags": {},
              "pages": pages, "ownership": {"default": 2}, "_key": f"!journal!{jid}"}]

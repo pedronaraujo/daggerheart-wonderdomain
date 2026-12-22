@@ -20,6 +20,14 @@
       "constellationFx": {
         "name": "Animated Constellation effects",
         "hint": "Show the animated effect around a Stargazer in Constellation form and their Binary Star (on this device only)."
+      },
+      "autoCleanup": {
+        "name": "End things automatically",
+        "hint": "Enchantments, crafted copies, Cosmic Help and Glimpse dice end by themselves on rests and when the GM refreshes the scene or session in the Daggerheart menu."
+      },
+      "hud": {
+        "name": "Play panel",
+        "hint": "A small bar over the map while you are in Constellation form or have active enchantments (this device only)."
       }
     },
     "Notify": {
@@ -33,7 +41,9 @@
       "Title": "Wonder Hub",
       "Stars": "{used}/{total} stars marked",
       "Enchantments": "Active enchantments: {used}/{slots}",
-      "Cards": "{n} Wonder cards in loadout."
+      "Cards": "{n} Wonder cards in loadout.",
+      "InRange": "in range",
+      "OutOfRange": "out of range"
     },
     "Stars": {
       "Title": "Star Chart",
@@ -52,7 +62,6 @@
       "EmbodyCost": "Mark 1 Stress · start with {n} Astral tokens",
       "Leave": "Leave Constellation form",
       "Abilities": "Constellation abilities",
-      "AbilitiesHint": "Use them from the ✦ Constellation feature on your sheet — they spend Astral tokens.",
       "Choose": "choose",
       "CosmicHelp": "next Empyrean Call costs 1 less Hope",
       "WouldDisconnect": "That star holds other stars to your Constellation. Unmark the outer stars first.",
@@ -76,7 +85,21 @@
       "AgainstOdds": "Failure with Hope — the Astral token returns.",
       "BinaryTitle": "Binary Star",
       "BinaryHint": "Choose an ally within Far range to be your Binary Star.",
-      "BinaryFree": "Standard attack within range of your Binary Star — no Astral token spent."
+      "BinaryFree": "Standard attack within range of your Binary Star — no Astral token spent.",
+      "Start": "Start",
+      "Trait": "Trait",
+      "Customize": "Customize the look",
+      "AlreadyMax": "Already at the maximum ({value}). This star only opens the way.",
+      "PreviewRange": "Standard attack range: {from} → {to}",
+      "PreviewDamage": "Standard attack damage: {from} → {to}",
+      "Hint": {
+        "available": "Click to mark.",
+        "marked": "Marked. Right-click to unmark."
+      },
+      "HintLocked": "{n} stars away, following the highlighted path.",
+      "Fading": "Last Astral token spent. Roll the damage: the Constellation goes out right after.",
+      "FadingPanel": "No Astral tokens left. The form ends when you roll the damage of this attack.",
+      "OddsRefund": "Failed? Against the Odds returns the token"
     },
     "Ench": {
       "Title": "Enchanting Workshop",
@@ -195,7 +218,7 @@
       "GemologyBody": "{names} may take an additional downtime move during this rest.",
       "FidgetyHope": "Hope die {n}: the bolt leaps to a second creature of your choice within Close range.",
       "FidgetyFear": "Fear die {n}: the GM chooses another creature within Close range to be hit.",
-      "FidgetyHalf": "Leap damage roll {total} → each additional target takes <strong>{half}</strong> magic damage.",
+      "FidgetyHalf": "Half of the {total} just rolled: each additional target takes <strong>{half}</strong> magic damage.",
       "BinaryHint": "+1 Evasion while within {range} range of {name} in Constellation form.",
       "GravityOffer": "Your Binary Star {name} marked {n} Hit Point(s). Spend 2 Astral tokens to pull them to you and reduce it by 1?",
       "GravityButton": "Gravity Pull (2 Astral tokens)",
@@ -255,7 +278,8 @@
       "ResetDone": "Star Chart back to the default sky.",
       "Save": "Save sky",
       "Saved": "Custom sky saved.",
-      "Incomplete": "Place all 22 stars before saving."
+      "Incomplete": "Place all 22 stars before saving.",
+      "Scale": "Size of stars and names"
     },
     "FormToken": {
       "Label": "Constellation form token",
@@ -264,6 +288,53 @@
       "Choose": "Choose image",
       "Change": "Change",
       "Remove": "Remove form token"
+    },
+    "Chip": {
+      "Evasion": "Evasion",
+      "Armor": "Armor",
+      "Hope": "Hope slot",
+      "Flight": "Flight",
+      "MagicRes": "Magic Resistance",
+      "Reliable": "Reliable +1"
+    },
+    "Hud": {
+      "Drag": "Drag to move",
+      "Toggle": "Collapse or expand",
+      "Less": "Remove an Astral token",
+      "More": "Add an Astral token",
+      "Attack": "Attack",
+      "Help": "Help an Ally",
+      "EmpyreanHint": "Gain 1d4 Astral tokens (max 6)",
+      "Fading": "Roll the damage to end the form",
+      "BoomHint": "Spend a Hope",
+      "LeaveConfirm": "You still have {n} Astral tokens. Leave the form anyway?"
+    },
+    "Help": {
+      "Title": "Help an Ally",
+      "Intro": "Before the ally rolls: spend a Hope and roll a d6 that is added to their next action roll.",
+      "Confirm": "Help (1 Hope)",
+      "TwoDice": "2 dice",
+      "Effect": "Help from {name} (+{n})",
+      "Body": "{name} adds <strong>{n}</strong> to the next action roll.",
+      "Lower": "{name} already has a better help (+{best}): only the highest counts.",
+      "SharedDream": "Shared Dreams: two dice, keeping the highest.",
+      "Cosmic": "Cosmic Help: the next Empyrean Call costs 1 less Hope.",
+      "TwistReady": "Twist of Fate: if the roll is with Fear, you can turn it.",
+      "TwistOffer": "{name}, whom you helped, rolled with Fear. Spend an Astral token to make it a roll with Hope?",
+      "TwistButton": "Twist of Fate (1 Astral token)",
+      "TwistDone": "The roll of {name} is now <strong>with Hope</strong>: they gain a Hope and the GM loses the Fear gained from it.",
+      "TwistDoneManual": "The roll of {name} is now <strong>with Hope</strong>. Adjust Hope and Fear by hand."
+    },
+    "End": {
+      "LongRest": "Long rest",
+      "ShortRest": "Short rest",
+      "Session": "End of session",
+      "Scene": "End of scene",
+      "Enchantments": "Enchantments fade: {list}.",
+      "Cosmic": "Cosmic Help is available again for every ally.",
+      "Armor": "The Armor slots of the Constellation are clear again.",
+      "Copies": "Temporary copies vanish: {list}.",
+      "Glimpse": "Unspent Glimpse dice were discarded."
     }
   }
 }

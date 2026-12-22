@@ -262,6 +262,19 @@ async function applyEnchanterBonuses(enchanter, weapon, record, { useSpellcast }
  * @param {boolean} [opts.useSpellcast] Spellweaver: use Spellcast trait with this weapon
  */
 export async function placeEnchantment(enchanter, opts) {
+    // A second click while the first is still being paid would enchant (and pay) twice
+    if (placing.has(enchanter.uuid)) return;
+    placing.add(enchanter.uuid);
+    try {
+        return await place(enchanter, opts);
+    } finally {
+        placing.delete(enchanter.uuid);
+    }
+}
+
+const placing = new Set();
+
+async function place(enchanter, opts) {
     const def = enchantmentDef(opts.key);
     if (!def) return;
     const item = opts.item ?? null;
@@ -447,26 +460,6 @@ export async function onChatRoll(message) {
         if (responsible?.id !== game.user.id) continue;
         await changeExplosion(actor, -1);
     }
-}
-
-/* -------------------------------------------- */
-/*  Fearless automation                         */
-/* -------------------------------------------- */
-
-export async function onFearlessAttack(config) {
-    const item = config?.action?.item;
-    if (!item || item.type !== 'weapon') return;
-    const enchanted = item.effects.some(e => e.name?.startsWith('Fearless'));
-    if (!enchanted) return;
-    const r = config.evaluated ?? config.roll;
-    if (!r?.withFear || config.roll?.success === false) return;
-    const d6 = await roll('1d6');
-    await chatCard(config.actor, {
-        title: 'Fearless',
-        img: 'icons/magic/fire/flame-burning-eye.webp',
-        body: `<p>${d6.total === 6 ? loc('Ench.FearlessYes') : loc('Ench.FearlessNo')}</p>`,
-        rolls: [d6]
-    });
 }
 
 /* -------------------------------------------- */

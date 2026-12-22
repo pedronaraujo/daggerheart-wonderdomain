@@ -52,6 +52,7 @@
 
   <footer class="wonder-sky-footer">
     <label class="wonder-sky-labels"><input type="checkbox" data-action="toggleLabels" {{#if labels}}checked{{/if}}> {{localize "WONDER.Sky.ShowLabels"}}</label>
+    <label class="wonder-sky-labels">{{localize "WONDER.Sky.Scale"}} <input type="range" name="scale" min="35" max="110" step="5" value="{{scale}}"> <span>{{scale}}%</span></label>
     <span class="spacer"></span>
     <button type="button" class="wonder-btn ghost" data-action="reset">{{localize "WONDER.Sky.Reset"}}</button>
     <button type="button" class="wonder-btn gold" data-action="save" {{#unless complete}}disabled{{/unless}}>{{localize "WONDER.Sky.Save"}}</button>

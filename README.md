@@ -1,8 +1,8 @@
 # Daggerheart: Wonder Domain
 
-Módulo para **Foundry VTT v14** e o sistema **Daggerheart (Foundryborne) 2.12+** que adiciona o domínio **Wonder**, as classes **Enchanter** e **Stargazer**, suas quatro subclasses e todas as mecânicas especiais — com interfaces visuais próprias.
+Módulo para **Foundry VTT v14** e o sistema **Daggerheart (Foundryborne) 2.12 a 2.13** que adiciona o domínio **Wonder**, as classes **Enchanter** e **Stargazer**, suas quatro subclasses e todas as mecânicas especiais — com interfaces visuais próprias.
 
-*Module for Foundry VTT v14 and the Foundryborne Daggerheart system (2.12+). Adds the Wonder domain, the Enchanter and Stargazer classes, their subclasses and every special mechanic, with dedicated visual interfaces.*
+*Module for Foundry VTT v14 and the Foundryborne Daggerheart system (2.12 to 2.13). Adds the Wonder domain, the Enchanter and Stargazer classes, their subclasses and every special mechanic, with dedicated visual interfaces.*
 
 ## Instalação
 
@@ -44,12 +44,19 @@ Fichas com uma classe ou cartas Wonder ganham um botão **✦ Wonder** no cabeç
 - Orçamento de estrelas automático: nível + Celestial/Radiant/Stellar Blessing (+ ajuste do GM).
 - **Embody Constellation**: marca 1 Stress, coloca Astral tokens = Spellcast (mín. 1, máx. 6) e aplica a forma: ataque padrão (alcance, dado, bônus, Reliable, traço Spellcast, dano mágico), Evasão, slots extras de Armor e Hope, voo, resistência mágica.
 - As habilidades das estrelas (Astral Mend, Star Step, Twin Strike, Starbreak) viram ações nativas que gastam Astral tokens.
-- Cada action roll na forma gasta uma Astral token automaticamente (com botão de desfazer no chat — útil com Binary Stars). A forma termina sem tokens ou ao marcar o último Hit Point. Against the Odds devolve a token em falha com Hope.
+- Passe o mouse (ou use Tab) em uma estrela para ver o que ela muda ("Dano: d6 → d8") e, nas distantes, o caminho destacado até ela.
+- Cada action roll na forma gasta uma Astral token automaticamente (com botão de desfazer no chat). A forma termina sem tokens ou ao marcar o último Hit Point; se a última token foi gasta em um ataque padrão, a forma espera o dano ser rolado. Against the Odds devolve a token em falha com Hope (sem alvo nem Difficulty definida, o cartão pergunta).
 - Empyrean Call (3 Hope → 1d4 tokens, 2 Hope com Cosmic Help).
 - **Token da forma:** na Carta Estelar, o jogador escolhe uma imagem para a forma de Constelação (com o módulo Tokenizer instalado, ele abre para montar a token com moldura). Ao se transformar, as tokens do personagem em todas as cenas trocam para essa imagem e voltam à original quando a forma termina.
 - **Personalizar céu:** o jogador usa a própria arte como Carta Estelar. O módulo detecta as estrelas da imagem; se a arte foi feita sobre o **modelo** (botão *Baixar modelo*, com as 22 estrelas nas posições oficiais), elas se encaixam sozinhas. Se não, ele pede uma estrela por vez e o clique se encaixa na estrela detectada mais próxima. As ligações continuam as do livro. Melhor imagem: fundo e figura com as 22 estrelas bem mais brilhantes que o resto, sem linhas e sem nomes (os nomes podem ser desligados se a arte já tiver).
 - **Binary Star:** com Binary Stars, o Embody Constellation abre uma janela com os aliados, a distância e a faixa de alcance de cada um (além de Longe fica desativado). Dá para escolher na lista ou clicando no token no mapa, onde aparecem os anéis de Perto e Longe. Cancelar não gasta o Stress.
 - **Efeito animado no mapa:** ao transformar, um pulso de luz sai do Stargazer e um cometa viaja até o Binary Star. Enquanto durar a forma, os dois tokens ficam com o efeito escolhido (**Órbita**, **Constelação** ou **Aura**) ligados por uma linha estelar com o selo "+1 Evasão". Fora do alcance, o efeito do aliado perde a cor, a linha fica vermelha e o selo vira "Fora de órbita". A aparência é escolhida na janela ou na Carta Estelar, e todos na mesa veem a mesma.
+
+### Painel de jogo
+- Barra pequena sobre o mapa, que aparece sozinha na forma de Constelação ou com encantamentos ativos: Astral tokens, ataque, habilidades, Empyrean Call, Binary Star (no alcance ou não), dado de Explosão, encantamentos e **Ajudar aliado**. Dá para arrastar e recolher; a posição fica salva no dispositivo.
+
+### Ajudar um aliado
+- Antes de o aliado rolar: gasta 1 Hope, rola um d6 e soma na próxima action roll dele (com vários ajudantes, só o maior conta). **Shared Dreams** rola dois dados; **Cosmic Help** barateia o próximo Empyrean Call (uma vez por descanso para cada aliado); **Twist of Fate** oferece virar a rolagem quando o aliado rola com Fear.
 
 ### Clairvoyant — Glimpse dice
 - Rola 2d4 (d6 com Written in the Stars, +1 dado com Twist of Fate), mostra os dados e gasta com um clique (+ ou −) anunciando no chat. Reroll para Tag Team e descarte no fim da sessão.
@@ -73,7 +80,14 @@ As ações usam o fluxo nativo do sistema (custos de Hope/Stress, usos por desca
 - **Cartas:** Dream Signal (+Spellcast na próxima rolagem do aliado; com Hope limpa Stress, com Fear o GM ganha Fear), Cosmic Inspiration (próxima rolagem com d20 de Hope), Twinned Minds (Stress dos dois + efeito), Shared Dreams, Fidgety Bolt (saltos pelos dados de Hope/Fear ≥ 8), Moon Shield (field + Lunar tokens + redução), Masterpiece, Craftsmanship (+2 na próxima rolagem), Archive/Breakthrough (vão para o cofre), Gemology, Paradox Flux.
 - Efeitos com alvo *self* são aplicados na hora; efeitos em outros alvos usam o botão **Apply Effects** do sistema (ou a automação do próprio sistema, se ligada).
 
+## O que termina sozinho
+- **Fim da cena** (GM renova *Scene* no menu do Daggerheart): encantamentos.
+- **Descansos** (janela de descanso do sistema, com todos os movimentos escolhidos): encantamentos, usos de Cosmic Help e slots de armadura da Constelação; no descanso longo, também as cópias da Bancada.
+- **Fim da sessão** (GM renova *Session*): Glimpse dice não usados.
+
 ## Configurações
+- Encerrar tudo automaticamente
+- Painel de jogo (por dispositivo)
 - Gastar Astral tokens automaticamente
 - Reduzir o dado de Explosão automaticamente
 - Botão Wonder nas fichas
@@ -83,6 +97,7 @@ As ações usam o fluxo nativo do sistema (custos de Hope/Stress, usos por desca
 
 ```
 npm install
+npm test        # regras da Carta Estelar e leitura das rolagens
 npm run build   # gera src/packs/*.json e lang/*.json e compila os packs LevelDB
 ```
 
