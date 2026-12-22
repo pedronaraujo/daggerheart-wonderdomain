@@ -150,7 +150,7 @@ export async function chatCard(actor, { title, img, body = '', rolls = [], flags
         speaker: ChatMessage.implementation.getSpeaker({ actor }),
         content,
         rolls,
-        flags: { [MOD]: rolls.length && rolls.every(r => thrown.has(r)) ? { ...flags, diceThrown: true } : flags }
+        flags: { [MOD]: flags, ...(rolls.length && rolls.every(r => thrown.has(r)) ? { 'dice-so-nice': { skip: true } } : {}) }
     });
 }
 

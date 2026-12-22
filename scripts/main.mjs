@@ -263,11 +263,6 @@ function registerHooks() {
     on('updateActor', (actor, changes) => { if (foundry.utils.hasProperty(changes, `flags.${MOD}`)) TagTeam.refresh(actor); });
     on('updateItem', item => { if (item.id === FORM_ITEM_ID) TagTeam.refresh(item.parent); });
 
-    // Dice So Nice throws the dice of every chat message: not the ones the module already threw
-    on('diceSoNiceMessagePreProcess', (id, interception) => {
-        if (game.messages.get(id)?.getFlag(MOD, 'diceThrown')) interception.willTrigger3DRoll = false;
-    });
-
     // Rests, end of scene and end of session
     on('closeApplicationV2', app => Life.onDowntimeClosed(app).catch(report));
 

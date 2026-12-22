@@ -25,7 +25,7 @@ export const isTagTeamRoll = config => rolling.has(config?.actor?.id);
 /* -------------------------------------------- */
 
 const chosen = actor => actor.getFlag(MOD, 'tagTeam')?.abilities ?? [];
-const setChosen = (actor, abilities) => actor.update({ [`flags.${MOD}.tagTeam`]: { abilities } });
+const setChosen = (actor, abilities) => actor.update({ [`flags.${MOD}.tagTeam.abilities`]: abilities });
 
 /** Put the form's standard attack at the top of the damage options. */
 export function addAttackOption(actor, member) {
