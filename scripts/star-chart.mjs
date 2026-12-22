@@ -807,8 +807,8 @@ export class StarChartApp extends HandlebarsApplicationMixin(ApplicationV2) {
         for (const el of stars) {
             el.addEventListener('pointerenter', () => show(el));
             el.addEventListener('pointerleave', clear);
-            el.addEventListener('focus', () => { this.focusStar = el.dataset.id; show(el); });
-            el.addEventListener('blur', () => { if (el.isConnected) { this.focusStar = null; clear(); } });
+            el.addEventListener('focus', () => show(el));
+            el.addEventListener('blur', clear);
             el.addEventListener('contextmenu', ev => { ev.preventDefault(); unmark(el); });
             el.addEventListener('keydown', ev => {
                 if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); el.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
@@ -817,10 +817,17 @@ export class StarChartApp extends HandlebarsApplicationMixin(ApplicationV2) {
         }
         // The window is drawn again after each star: keep the keyboard where it was
         if (this.focusStar) stars.find(el => el.dataset.id === this.focusStar)?.focus({ preventScroll: true });
+        this.focusStar = null;
         html.querySelector('input[name="constellationName"]')?.addEventListener('change', ev =>
             setChartField(this.actor, 'name', ev.target.value)
         );
         html.querySelector('details.wonder-custom')?.addEventListener('toggle', ev => (this.customOpen = ev.target.open));
+    }
+
+    /** Runs before the old content is removed: afterwards the browser has already dropped the focus. */
+    _preSyncPartState(partId, newElement, priorElement, state) {
+        super._preSyncPartState(partId, newElement, priorElement, state);
+        this.focusStar = priorElement.querySelector('.wonder-star:focus')?.dataset.id ?? null;
     }
 
     static async #onStar(_event, target) {
