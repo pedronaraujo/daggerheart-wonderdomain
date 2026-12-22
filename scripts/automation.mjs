@@ -88,7 +88,7 @@ export async function fearless(config) {
     const { success, withFear } = rollOutcome(config);
     if (!withFear || success === false) return;
     // Rolled at once, so the Fear can still be taken out of the roll being resolved
-    const die = new foundry.dice.terms.Die({ number: 1, faces: 6, results: [{ result: Math.ceil(CONFIG.Dice.randomUniform() * 6), active: true }] });
+    const die = new foundry.dice.terms.Die({ number: 1, faces: 6, results: [{ result: 1 + Math.floor(CONFIG.Dice.randomUniform() * 6), active: true }] });
     die._evaluated = true;
     const r = Roll.fromTerms([die]);
     const saved = r.total === 6;
