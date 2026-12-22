@@ -101,6 +101,13 @@
       "FadingPanel": "No Astral tokens left. The form ends when you roll the damage of this attack.",
       "OddsRefund": "Failed? Against the Odds returns the token"
     },
+    "TagTeam": {
+      "Title": "Constellation abilities",
+      "Cost": "When the Tag Team is finished: {n} Astral token(s).",
+      "Free": "Standard attack near your Binary Star: free.",
+      "NeedsAttack": "Choose the standard attack to use this ability.",
+      "PairCost": "Binary Stars: 1 less Hope to start."
+    },
     "Ench": {
       "Title": "Enchanting Workshop",
       "Active": "Active",

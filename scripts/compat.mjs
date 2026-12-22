@@ -28,6 +28,7 @@ export const isReaction = config => config?.actionType === 'reaction' || config?
  * `success` is true, false, or null when only the GM knows (no target and no Difficulty).
  */
 export function rollOutcome(config, { difficulty = null } = {}) {
+    if (config?.outcome) return config.outcome; // worked out before (Tag Team Rolls)
     const r = config?.evaluated ?? null;
     if (!r) return { rolled: false, success: null, withHope: false, withFear: false, isCritical: false, total: null };
     const isCritical = Boolean(r.isCritical);

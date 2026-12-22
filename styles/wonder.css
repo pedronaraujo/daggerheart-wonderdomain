@@ -523,3 +523,22 @@
 @media (prefers-reduced-motion: reduce) {
   .wonder-star.available { animation: none; }
 }
+
+/* Tag Team window of the system: the Constellation form's part */
+.wonder-tagteam {
+  margin-top: 8px; padding: 8px; border-radius: 8px; border: 1px solid rgba(243, 201, 105, .45);
+  background: linear-gradient(180deg, rgba(24, 32, 62, .92), rgba(12, 18, 36, .92)); color: #e9e2cf; font-size: 12px;
+}
+.wonder-tagteam .head { display: flex; align-items: center; gap: 6px; font-weight: 700; color: #f3c969; }
+.wonder-tagteam .head span { margin-left: auto; white-space: nowrap; }
+.wonder-tagteam .abilities { display: grid; gap: 5px; margin: 7px 0 0; }
+.wonder-tagteam button {
+  display: flex; align-items: center; gap: 7px; width: 100%; height: auto; min-height: 30px; margin: 0; padding: 4px 8px; border-radius: 6px;
+  border: 1px solid rgba(173, 205, 255, .3); background: rgba(255, 255, 255, .05); color: #e9e2cf; font-size: 12px; text-align: left; line-height: 1.2; cursor: pointer;
+}
+.wonder-tagteam button span { margin-left: auto; color: #f3c969; white-space: nowrap; }
+.wonder-tagteam button:hover:not(:disabled) { border-color: #8ff0e4; }
+.wonder-tagteam button.on { border-color: #f3c969; background: rgba(243, 201, 105, .2); color: #fff; }
+.wonder-tagteam button:disabled { opacity: .45; cursor: not-allowed; }
+.wonder-tagteam p { margin: 7px 0 0; font-size: 11px; line-height: 1.35; color: #b9c4d8; }
+.wonder-tagteam-note { margin: 4px 0; text-align: center; font-size: 12px; font-weight: 600; color: #f3c969; }

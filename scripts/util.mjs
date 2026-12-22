@@ -133,6 +133,9 @@ export async function gain(actor, { hope = 0, stress = 0, hitPoints = 0 } = {}) 
 /*  Chat                                        */
 /* -------------------------------------------- */
 
+/** Rolls whose 3D dice were already thrown: their chat card must not throw them again. */
+const thrown = new WeakSet();
+
 export async function chatCard(actor, { title, img, body = '', rolls = [], flags = {}, footer = '', compact = false }) {
     const content = `
     <div class="wonder-chat${compact ? ' compact' : ''}">
@@ -147,14 +150,18 @@ export async function chatCard(actor, { title, img, body = '', rolls = [], flags
         speaker: ChatMessage.implementation.getSpeaker({ actor }),
         content,
         rolls,
-        flags: { [MOD]: flags }
+        flags: { [MOD]: flags, ...(rolls.length && rolls.every(r => thrown.has(r)) ? { 'dice-so-nice': { skip: true } } : {}) }
     });
 }
 
 export async function roll(formula, data = {}) {
     const r = new Roll(formula, data);
     await r.evaluate();
-    if (game.dice3d) await game.dice3d.showForRoll(r, game.user, true);
+    if (game.dice3d) {
+        // Marked first: the card may be created while the dice are still rolling
+        thrown.add(r);
+        await game.dice3d.showForRoll(r, game.user, true);
+    }
     return r;
 }
 
