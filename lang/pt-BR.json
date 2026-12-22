@@ -20,6 +20,14 @@
       "constellationFx": {
         "name": "Efeitos animados da Constelação",
         "hint": "Mostra o efeito animado em volta do Stargazer na forma de Constelação e do seu Binary Star (só neste dispositivo)."
+      },
+      "autoCleanup": {
+        "name": "Encerrar tudo automaticamente",
+        "hint": "Encantamentos, cópias da bancada, Cosmic Help e Glimpse dice terminam sozinhos nos descansos e quando o GM renova a cena ou a sessão no menu do Daggerheart."
+      },
+      "hud": {
+        "name": "Painel de jogo",
+        "hint": "Uma barra pequena sobre o mapa enquanto você está na forma de Constelação ou tem encantamentos ativos (só neste dispositivo)."
       }
     },
     "Notify": {
@@ -33,7 +41,9 @@
       "Title": "Central Wonder",
       "Stars": "{used}/{total} estrelas marcadas",
       "Enchantments": "Encantamentos ativos: {used}/{slots}",
-      "Cards": "{n} cartas Wonder no loadout."
+      "Cards": "{n} cartas Wonder no loadout.",
+      "InRange": "no alcance",
+      "OutOfRange": "fora de alcance"
     },
     "Stars": {
       "Title": "Carta Estelar",
@@ -52,7 +62,6 @@
       "EmbodyCost": "Marque 1 Stress · comece com {n} Astral tokens",
       "Leave": "Sair da forma de Constelação",
       "Abilities": "Habilidades da Constelação",
-      "AbilitiesHint": "Use pela feature ✦ Constelação na ficha — elas gastam Astral tokens.",
       "Choose": "escolher",
       "CosmicHelp": "próximo Empyrean Call custa 1 Hope a menos",
       "WouldDisconnect": "Essa estrela liga outras à Constelação. Desmarque as estrelas externas primeiro.",
@@ -76,7 +85,21 @@
       "AgainstOdds": "Falha com Hope — a Astral token volta.",
       "BinaryTitle": "Binary Star",
       "BinaryHint": "Escolha um aliado em alcance Far para ser sua Binary Star.",
-      "BinaryFree": "Ataque padrão no alcance da sua Binary Star — nenhuma Astral token gasta."
+      "BinaryFree": "Ataque padrão no alcance da sua Binary Star — nenhuma Astral token gasta.",
+      "Start": "Início",
+      "Trait": "Traço",
+      "Customize": "Personalizar aparência",
+      "AlreadyMax": "Já está no máximo ({value}). Esta estrela só abre caminho.",
+      "PreviewRange": "Alcance do ataque padrão: {from} → {to}",
+      "PreviewDamage": "Dano do ataque padrão: {from} → {to}",
+      "Hint": {
+        "available": "Clique para marcar.",
+        "marked": "Marcada. Clique com o botão direito para desmarcar."
+      },
+      "HintLocked": "A {n} estrelas de distância, pelo caminho destacado.",
+      "Fading": "Última Astral token gasta. Role o dano: a Constelação se apaga logo depois.",
+      "FadingPanel": "Sem Astral tokens. A forma termina quando você rolar o dano deste ataque.",
+      "OddsRefund": "Falhou? Against the Odds devolve a token"
     },
     "Ench": {
       "Title": "Oficina de Encantamentos",
@@ -195,7 +218,7 @@
       "GemologyBody": "{names} pode fazer um movimento de descanso adicional neste descanso.",
       "FidgetyHope": "Hope die {n}: o raio salta para uma segunda criatura à sua escolha em alcance Close.",
       "FidgetyFear": "Fear die {n}: o GM escolhe outra criatura em alcance Close para ser atingida.",
-      "FidgetyHalf": "Dano do salto {total} → cada alvo adicional sofre <strong>{half}</strong> de dano mágico.",
+      "FidgetyHalf": "Metade dos {total} rolados: cada alvo adicional sofre <strong>{half}</strong> de dano mágico.",
       "BinaryHint": "+1 de Evasão enquanto estiver em alcance {range} de {name} na forma de Constelação.",
       "GravityOffer": "Sua Binary Star {name} marcou {n} Hit Point(s). Gastar 2 Astral tokens para puxá-la e reduzir em 1?",
       "GravityButton": "Gravity Pull (2 Astral tokens)",
@@ -255,7 +278,8 @@
       "ResetDone": "Carta Estelar de volta ao céu padrão.",
       "Save": "Salvar céu",
       "Saved": "Céu personalizado salvo.",
-      "Incomplete": "Posicione as 22 estrelas antes de salvar."
+      "Incomplete": "Posicione as 22 estrelas antes de salvar.",
+      "Scale": "Tamanho das estrelas e nomes"
     },
     "FormToken": {
       "Label": "Token da forma de Constelação",
@@ -264,6 +288,53 @@
       "Choose": "Escolher imagem",
       "Change": "Trocar",
       "Remove": "Remover token da forma"
+    },
+    "Chip": {
+      "Evasion": "Evasão",
+      "Armor": "Armadura",
+      "Hope": "slot de Hope",
+      "Flight": "Voo",
+      "MagicRes": "Resistência a magia",
+      "Reliable": "Reliable +1"
+    },
+    "Hud": {
+      "Drag": "Arraste para mover",
+      "Toggle": "Recolher ou expandir",
+      "Less": "Remover uma Astral token",
+      "More": "Adicionar uma Astral token",
+      "Attack": "Atacar",
+      "Help": "Ajudar aliado",
+      "EmpyreanHint": "Ganha 1d4 Astral tokens (máx. 6)",
+      "Fading": "Role o dano para encerrar a forma",
+      "BoomHint": "Gasta 1 Hope",
+      "LeaveConfirm": "Você ainda tem {n} Astral tokens. Sair da forma mesmo assim?"
+    },
+    "Help": {
+      "Title": "Ajudar um aliado",
+      "Intro": "Antes de o aliado rolar: gaste 1 Hope e role um d6 que se soma à próxima action roll dele.",
+      "Confirm": "Ajudar (1 Hope)",
+      "TwoDice": "2 dados",
+      "Effect": "Ajuda de {name} (+{n})",
+      "Body": "{name} soma <strong>{n}</strong> na próxima action roll.",
+      "Lower": "{name} já tem uma ajuda melhor (+{best}): só a maior conta.",
+      "SharedDream": "Shared Dreams: dois dados, ficando com o maior.",
+      "Cosmic": "Cosmic Help: o próximo Empyrean Call custa 1 Hope a menos.",
+      "TwistReady": "Twist of Fate: se a rolagem sair com Fear, você pode virá-la.",
+      "TwistOffer": "{name}, que você ajudou, rolou com Fear. Gastar uma Astral token para virar uma rolagem com Hope?",
+      "TwistButton": "Twist of Fate (1 Astral token)",
+      "TwistDone": "A rolagem de {name} agora é <strong>com Hope</strong>: ganha 1 Hope e o GM perde o Fear que ganhou com ela.",
+      "TwistDoneManual": "A rolagem de {name} agora é <strong>com Hope</strong>. Ajuste Hope e Fear manualmente."
+    },
+    "End": {
+      "LongRest": "Descanso longo",
+      "ShortRest": "Descanso curto",
+      "Session": "Fim da sessão",
+      "Scene": "Fim da cena",
+      "Enchantments": "Encantamentos se desfazem: {list}.",
+      "Cosmic": "Cosmic Help está disponível de novo para todos os aliados.",
+      "Armor": "Os slots de armadura da Constelação estão livres de novo.",
+      "Copies": "Cópias temporárias somem: {list}.",
+      "Glimpse": "Glimpse dice não usados foram descartados."
     }
   }
 }

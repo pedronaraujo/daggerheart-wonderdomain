@@ -1,5 +1,5 @@
 <div class="wonder-starchart-body {{#if inForm}}is-form{{/if}}">
-  <section class="wonder-sky {{#if sky}}custom{{/if}}">
+  <section class="wonder-sky {{#if sky}}custom{{/if}}" {{#if sky}}style="--sky-scale: {{sky.scale}}"{{/if}}>
     <svg class="wonder-chart" viewBox="{{viewBox}}" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="wonder-glow-{{actor.id}}">
@@ -16,10 +16,10 @@
         <circle cx="440" cy="470" r="1"/><circle cx="60" cy="600" r="0.7"/><circle cx="330" cy="120" r="0.6"/>
       </g>{{/if}}
       {{#each edges}}
-        <line class="wonder-edge {{state}}" x1="{{x1}}" y1="{{y1}}" x2="{{x2}}" y2="{{y2}}"/>
+        <line class="wonder-edge {{state}}" data-a="{{a}}" data-b="{{b}}" x1="{{x1}}" y1="{{y1}}" x2="{{x2}}" y2="{{y2}}"/>
       {{/each}}
       {{#each nodes}}
-        <g class="wonder-star {{state}}" data-action="star" data-id="{{id}}" data-tooltip="{{text}}" transform="translate({{x}} {{y}}){{#if @root.sky}} scale({{@root.sky.scale}}){{/if}}">
+        <g class="wonder-star {{state}}" data-action="star" data-id="{{id}}" data-title="{{title}}" data-info="{{info}}" data-hint="{{hint}}" tabindex="0" role="button" aria-label="{{title}} — {{info}} {{hint}}" transform="translate({{x}} {{y}}){{#if @root.sky}} scale({{@root.sky.scale}}){{/if}}">
           {{#if (wonderEq state "marked")}}<circle class="halo" r="22" fill="url(#wonder-glow-{{@root.actor.id}})"/>{{/if}}
           {{#if (wonderEq state "start")}}<circle class="halo" r="20" fill="url(#wonder-glow-{{@root.actor.id}})"/>{{/if}}
           <circle class="hit" r="15"/>
@@ -32,14 +32,13 @@
           {{#unless (wonderEq state "start")}}
             <text class="label" x="{{#if (wonderEq anchor "end")}}-14{{else}}14{{/if}}" y="4" text-anchor="{{anchor}}">{{short}}</text>
           {{else}}
-            <text class="label start" y="-16" text-anchor="middle">START</text>
+            <text class="label start" y="-16" text-anchor="middle">{{title}}</text>
           {{/unless}}
           {{/if}}
         </g>
       {{/each}}
     </svg>
-    <p class="wonder-hint"><i class="fa-solid fa-computer-mouse"></i> {{localize "WONDER.Stars.ClickHint"}}
-      {{#if editable}}<button type="button" class="wonder-btn small ghost wonder-sky-btn" data-action="customSky"><i class="fa-solid fa-image"></i> {{localize "WONDER.Sky.Button"}}</button>{{/if}}</p>
+    <div class="wonder-star-info" aria-live="polite"><small><i class="fa-solid fa-computer-mouse"></i> {{localize "WONDER.Stars.ClickHint"}}</small></div>
   </section>
 
   <aside class="wonder-panel">
@@ -65,15 +64,15 @@
       <div class="stats">
         <div><span class="k">{{localize "WONDER.Stars.Range"}}</span><span class="v">{{stats.rangeLabel}}</span></div>
         <div><span class="k">{{localize "WONDER.Stars.Damage"}}</span><span class="v">{{stats.display}} <small>mag</small></span></div>
-        <div><span class="k">Trait</span><span class="v">Spellcast ({{spellcast}})</span></div>
+        <div><span class="k">{{localize "WONDER.Stars.Trait"}}</span><span class="v">Spellcast ({{spellcast}})</span></div>
       </div>
       <div class="chips">
-        {{#if stats.reliable}}<span class="wonder-chip">Reliable +1</span>{{/if}}
-        {{#if stats.evasion}}<span class="wonder-chip">+{{stats.evasion}} Evasion</span>{{/if}}
-        {{#if stats.armor}}<span class="wonder-chip">+{{stats.armor}} Armor</span>{{/if}}
-        {{#if stats.hope}}<span class="wonder-chip">+{{stats.hope}} Hope slot</span>{{/if}}
-        {{#if stats.fly}}<span class="wonder-chip">Flight</span>{{/if}}
-        {{#if stats.magicRes}}<span class="wonder-chip">Magic Resist.</span>{{/if}}
+        {{#if stats.reliable}}<span class="wonder-chip">{{localize "WONDER.Chip.Reliable"}}</span>{{/if}}
+        {{#if stats.evasion}}<span class="wonder-chip">+{{stats.evasion}} {{localize "WONDER.Chip.Evasion"}}</span>{{/if}}
+        {{#if stats.armor}}<span class="wonder-chip">+{{stats.armor}} {{localize "WONDER.Chip.Armor"}}</span>{{/if}}
+        {{#if stats.hope}}<span class="wonder-chip">+{{stats.hope}} {{localize "WONDER.Chip.Hope"}}</span>{{/if}}
+        {{#if stats.fly}}<span class="wonder-chip">{{localize "WONDER.Chip.Flight"}}</span>{{/if}}
+        {{#if stats.magicRes}}<span class="wonder-chip">{{localize "WONDER.Chip.MagicRes"}}</span>{{/if}}
       </div>
       {{#if inForm}}
         <button type="button" class="wonder-btn ghost" data-action="attack"><i class="fa-solid fa-dice-d20"></i> {{localize "WONDER.Stars.RollAttack"}}</button>
@@ -82,6 +81,7 @@
 
     <div class="wonder-form-block">
       {{#if inForm}}
+        {{#if fading}}<p class="wonder-fading">{{localize "WONDER.Stars.FadingPanel"}}</p>{{/if}}
         <div class="wonder-astral">
           <span class="label">{{localize "WONDER.Stars.Astral"}}</span>
           <div class="pips">
@@ -106,34 +106,12 @@
       {{/if}}
     </div>
 
-    <div class="wonder-form-token">
-      <span class="label">{{localize "WONDER.FormToken.Label"}}</span>
-      <div class="row">
-        {{#if st.formToken}}<img src="{{st.formToken}}" alt="">{{else}}<span class="empty" aria-hidden="true"><i class="fa-solid fa-user-astronaut"></i></span>{{/if}}
-        <small>{{formTokenHint}}</small>
-        {{#if editable}}
-          <button type="button" class="wonder-btn small" data-action="formToken"><i class="fa-solid fa-image"></i> {{#if st.formToken}}{{localize "WONDER.FormToken.Change"}}{{else}}{{localize "WONDER.FormToken.Choose"}}{{/if}}</button>
-          {{#if st.formToken}}<button type="button" class="wonder-btn small ghost" data-action="formTokenClear" aria-label="{{localize "WONDER.FormToken.Remove"}}" data-tooltip="{{localize "WONDER.FormToken.Remove"}}"><i class="fa-solid fa-trash"></i></button>{{/if}}
-        {{/if}}
-      </div>
-    </div>
-
-    <div class="wonder-fx-picker compact">
-      <span class="label">{{localize "WONDER.Binary.Look"}}</span>
-      <div class="options">
-        {{#each fxStyles}}
-          <button type="button" data-action="fxStyle" data-style="{{id}}" class="{{#if on}}on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}" {{#unless @root.editable}}disabled{{/unless}}><i class="{{icon}}"></i> {{label}}</button>
-        {{/each}}
-      </div>
-    </div>
-
     {{#if abilities.length}}
       <div class="wonder-abilities">
         <div class="title">{{localize "WONDER.Stars.Abilities"}}</div>
         {{#each abilities}}
           <button type="button" class="ability" data-action="ability" data-id="{{id}}" data-tooltip="{{text}}" {{#unless ../inForm}}disabled{{/unless}}><i class="{{icon}}"></i> {{short}} <span class="cost">{{cost}} ✦</span></button>
         {{/each}}
-        <p class="wonder-hint">{{localize "WONDER.Stars.AbilitiesHint"}}</p>
       </div>
     {{/if}}
 
@@ -144,11 +122,39 @@
         <button type="button" data-action="binary" class="wonder-link">{{localize "WONDER.Stars.Choose"}}</button>
       </div>
     {{/if}}
+    {{#if editable}}
+      <button type="button" class="wonder-btn" data-action="help"><i class="fa-solid fa-hand-holding-heart"></i> {{localize "WONDER.Help.Title"}} <small>(1 Hope)</small></button>
+    {{/if}}
     {{#if hasCosmicHelp}}
       <label class="wonder-toggle">
         <input type="checkbox" data-action="cosmic" {{#if st.cosmicHelp}}checked{{/if}}>
         Cosmic Help — {{localize "WONDER.Stars.CosmicHelp"}}
       </label>
     {{/if}}
+
+    <details class="wonder-custom" {{#if customOpen}}open{{/if}}>
+      <summary><i class="fa-solid fa-palette"></i> {{localize "WONDER.Stars.Customize"}}</summary>
+      <div class="wonder-form-token">
+        <span class="label">{{localize "WONDER.FormToken.Label"}}</span>
+        <div class="row">
+          {{#if st.formToken}}<img src="{{st.formToken}}" alt="">{{else}}<span class="empty" aria-hidden="true"><i class="fa-solid fa-user-astronaut"></i></span>{{/if}}
+          <small>{{formTokenHint}}</small>
+          {{#if editable}}
+            <button type="button" class="wonder-btn small" data-action="formToken"><i class="fa-solid fa-image"></i> {{#if st.formToken}}{{localize "WONDER.FormToken.Change"}}{{else}}{{localize "WONDER.FormToken.Choose"}}{{/if}}</button>
+            {{#if st.formToken}}<button type="button" class="wonder-btn small ghost" data-action="formTokenClear" aria-label="{{localize "WONDER.FormToken.Remove"}}" data-tooltip="{{localize "WONDER.FormToken.Remove"}}"><i class="fa-solid fa-trash"></i></button>{{/if}}
+          {{/if}}
+        </div>
+      </div>
+
+      <div class="wonder-fx-picker compact">
+        <span class="label">{{localize "WONDER.Binary.Look"}}</span>
+        <div class="options">
+          {{#each fxStyles}}
+            <button type="button" data-action="fxStyle" data-style="{{id}}" class="{{#if on}}on{{/if}}" aria-pressed="{{#if on}}true{{else}}false{{/if}}" {{#unless @root.editable}}disabled{{/unless}}><i class="{{icon}}"></i> {{label}}</button>
+          {{/each}}
+        </div>
+      </div>
+      {{#if editable}}<button type="button" class="wonder-btn ghost small" data-action="customSky"><i class="fa-solid fa-image"></i> {{localize "WONDER.Sky.Button"}}</button>{{/if}}
+    </details>
   </aside>
 </div>

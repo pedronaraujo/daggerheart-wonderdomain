@@ -33,15 +33,6 @@ export const SPECIAL = {
     moonAdd: 'wndMoonShieldAdd'
 };
 
-export const RANGE_LABELS = {
-    self: 'Self',
-    melee: 'Melee',
-    veryClose: 'Very Close',
-    close: 'Close',
-    far: 'Far',
-    veryFar: 'Very Far'
-};
-
 export const LOOT_TABLES = [
     'Compendium.daggerheart.rolltables.RollTable.S61Shlt2I5CbLRjz',
     'Compendium.daggerheart.rolltables.RollTable.tF04P02yVN1YDVel'

@@ -143,7 +143,7 @@
 .wonder-attack-card .chips { margin-bottom: 6px; }
 .wonder-form-block { display: flex; flex-direction: column; gap: 6px; }
 .wonder-astral { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.wonder-astral .label { font-size: .8em; color: var(--wonder-muted); text-transform: uppercase; letter-spacing: .1em; }
+.wonder-astral .label { width: 100%; font-size: .8em; color: var(--wonder-muted); text-transform: uppercase; letter-spacing: .1em; }
 .wonder-astral .pips { display: flex; gap: 3px; flex: 1; }
 .wonder-astral .pip i, .wonder-hub-card .pips i { color: rgba(255,255,255,.15); font-size: 1.2em; }
 .wonder-astral .pip.on i, .wonder-hub-card .pips i.on { color: var(--wonder-gold); filter: drop-shadow(0 0 4px rgba(243,201,105,.8)); }
@@ -369,7 +369,6 @@
   display: flex; align-items: center; justify-content: center; gap: 6px; white-space: normal;
 }
 .wonder-fx-picker .options button.on { border-color: #c9b8ff; background: rgba(169, 139, 255, .22); color: #fff; }
-.wonder-fx-picker.compact { margin-top: 10px; }
 .wonder-fx-picker.compact .options button { min-height: 32px; font-size: .8em; }
 .wonder-binary-footer {
   display: flex; align-items: center; gap: 8px; margin: 2px -14px 0; padding: 10px 14px;
@@ -383,11 +382,9 @@
 .wonder-sky.custom .wonder-star .label {
   fill: rgba(240, 244, 252, .92); paint-order: stroke; stroke: rgba(5, 8, 20, .85); stroke-width: 2.5px; stroke-linejoin: round; font-weight: 600;
 }
-.wonder-sky.custom .wonder-hint { padding: 0 8px 8px; }
-.wonder-sky.custom .wonder-edge { stroke: rgba(220, 230, 250, .5); stroke-width: 1.1; stroke-dasharray: 4 3.5; }
+.wonder-sky.custom .wonder-edge { stroke: rgba(220, 230, 250, .5); stroke-width: calc(var(--sky-scale, .62) * 1.8px); stroke-dasharray: 4 3.5; }
 .wonder-sky.custom .wonder-edge.reach { stroke: rgba(130, 220, 210, .7); }
-.wonder-sky.custom .wonder-edge.lit { stroke-width: 1.6; stroke-dasharray: none; filter: drop-shadow(0 0 2px rgba(243, 201, 105, .8)); }
-.wonder-sky-btn { float: right; margin-left: 8px; }
+.wonder-sky.custom .wonder-edge.lit { stroke-width: calc(var(--sky-scale, .62) * 2.6px); stroke-dasharray: none; filter: drop-shadow(0 0 2px rgba(243, 201, 105, .8)); }
 
 .wonder-sky-editor .window-content { padding: 0; }
 .wonder-sky-editor-body { display: flex; flex-direction: column; height: 100%; min-height: 0; }
@@ -429,7 +426,7 @@
 .wonder-sky-labels { display: flex; align-items: center; gap: 6px; font-size: .85em; color: #c9d3e2; }
 
 /* Constellation form token ---------------------------------------------------- */
-.wonder-form-token { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.wonder-form-token { display: flex; flex-direction: column; gap: 6px; }
 .wonder-form-token .label { font-size: .78em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--wonder-muted); }
 .wonder-form-token .row { display: flex; align-items: center; gap: 8px; }
 .wonder-form-token img, .wonder-form-token .empty {
@@ -438,3 +435,91 @@
 }
 .wonder-form-token small { flex: 1; font-size: .76em; line-height: 1.35; color: var(--wonder-muted); }
 .wonder-form-token .wonder-btn { width: auto; flex: none; }
+
+/* Star Chart: what a star does, and the way to it ----------------------------- */
+.wonder-star-info {
+  min-height: 58px; margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--wonder-line);
+  background: rgba(5, 10, 20, .7); display: flex; flex-direction: column; justify-content: center; gap: 1px;
+}
+.wonder-sky.custom .wonder-star-info { margin: 0; border-width: 1px 0 0; border-radius: 0; }
+.wonder-star-info strong { color: var(--wonder-gold); font-size: 1em; }
+.wonder-star-info span { font-size: .9em; }
+.wonder-star-info small { color: var(--wonder-muted); font-size: .8em; }
+.wonder-star:focus { outline: none; }
+.wonder-star:focus-visible .hit { stroke: #7fd8ff; stroke-width: 2; }
+.wonder-star.on-path .core { stroke: #c9b8ff; fill: rgba(169, 139, 255, .45); opacity: 1; }
+.wonder-star.on-path .label { fill: #e4dcff; }
+.wonder-starchart .wonder-edge.on-path { stroke: #c9b8ff; stroke-dasharray: none; filter: drop-shadow(0 0 3px rgba(169, 139, 255, .9)); }
+.wonder-fading { margin: 0; padding: 6px 10px; border-radius: 8px; font-size: .84em; line-height: 1.4; color: var(--wonder-gold); background: rgba(243, 201, 105, .12); }
+.wonder-custom { border-top: 1px solid var(--wonder-line); padding-top: 8px; }
+.wonder-custom summary { cursor: pointer; color: var(--wonder-muted); font-size: .88em; }
+.wonder-custom summary:hover { color: var(--wonder-ink); }
+.wonder-custom[open] summary { margin-bottom: 8px; }
+.wonder-custom > div { margin-bottom: 10px; }
+.wonder-custom > .wonder-btn { width: 100%; }
+
+/* Play panel ------------------------------------------------------------------ */
+#wonder-hud {
+  position: fixed; left: 50%; bottom: 152px; transform: translateX(-50%); z-index: 60;
+  max-width: calc(100vw - 24px); width: max-content; height: auto; pointer-events: auto;
+}
+.wonder-hud-bar {
+  display: flex; align-items: stretch; flex-wrap: wrap; gap: 6px; padding: 6px 8px; border-radius: 14px;
+  background: linear-gradient(180deg, rgba(22, 35, 58, .95), rgba(10, 17, 32, .96)); color: var(--wonder-ink);
+  border: 1px solid rgba(160, 220, 230, .3); box-shadow: 0 6px 22px rgba(0, 0, 0, .5);
+  font-family: var(--font-body, "Signika"), sans-serif; font-size: 13px;
+}
+.wonder-hud-bar.in-form { border-color: rgba(243, 201, 105, .55); }
+.wonder-hud-bar > * { flex: none; }
+.wonder-hud-bar .grip { display: flex; align-items: center; padding: 0 2px; color: var(--wonder-muted); cursor: grab; touch-action: none; }
+.wonder-hud-bar .grip:active { cursor: grabbing; }
+.wonder-hud-bar .portrait { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--wonder-line); align-self: center; }
+.wonder-hud-bar.in-form .portrait { border-color: var(--wonder-gold); }
+.wonder-hud-bar button {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: auto; height: auto; min-height: 40px; margin: 0;
+  padding: 4px 10px; border-radius: 9px; border: 1px solid var(--wonder-line); background: rgba(255, 255, 255, .05);
+  color: var(--wonder-ink); font-size: 13px; line-height: 1.15; text-align: left; cursor: pointer; white-space: nowrap;
+}
+.wonder-hud-bar button:hover:not(:disabled) { background: rgba(42, 161, 152, .28); border-color: rgba(143, 240, 228, .6); }
+.wonder-hud-bar button:focus-visible { outline: 2px solid #7fd8ff; outline-offset: 1px; }
+.wonder-hud-bar button:disabled { opacity: .4; cursor: not-allowed; }
+.wonder-hud-bar button i { margin: 0; color: #8ff0e4; }
+.wonder-hud-bar button.main { background: linear-gradient(180deg, #4b3b8f, #33276b); border-color: #c9b8ff; }
+.wonder-hud-bar button.main i { color: var(--wonder-gold); }
+.wonder-hud-bar button.gold { border-color: rgba(243, 201, 105, .6); }
+.wonder-hud-bar button.gold i { color: var(--wonder-gold); }
+.wonder-hud-bar button.icon { padding: 4px 11px; }
+.wonder-hud-bar button.step { min-width: 28px; padding: 4px 6px; font-weight: 700; }
+.wonder-hud-bar small { display: block; font-size: 11px; color: var(--wonder-muted); }
+.wonder-hud-bar button.main small { color: #d9ceff; }
+.wonder-hud-bar .astral, .wonder-hud-bar .boom { display: flex; align-items: center; gap: 4px; }
+.wonder-hud-bar .pips { display: flex; gap: 3px; padding: 0 3px; font-size: 16px; }
+.wonder-hud-bar .pips i { color: rgba(255, 255, 255, .16); transition: color .25s; }
+.wonder-hud-bar .pips i.on { color: var(--wonder-gold); filter: drop-shadow(0 0 4px rgba(243, 201, 105, .8)); }
+.wonder-hud-bar .binary { display: flex; align-items: center; gap: 7px; padding: 0 8px; border-radius: 9px; background: rgba(216, 106, 124, .14); color: #f0a3b0; line-height: 1.15; }
+.wonder-hud-bar .binary small { color: inherit; opacity: .85; }
+.wonder-hud-bar .binary.near { background: rgba(169, 139, 255, .16); color: #e4dcff; }
+.wonder-hud-bar .fading { display: flex; align-items: center; padding: 0 8px; color: var(--wonder-gold); font-size: 12px; }
+.wonder-hud-bar .boom .d8 { width: 38px; height: 38px; display: grid; place-items: center; font-weight: 800; font-size: 17px; color: #fff; clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%); background: linear-gradient(180deg, #e0566d, #8c1f33); }
+.wonder-hud-bar .enchantments { gap: 4px; padding: 4px 6px; }
+.wonder-hud-bar .enchantments img { width: 28px; height: 28px; border: 1px solid rgba(143, 240, 228, .5); border-radius: 6px; }
+
+/* Help an Ally ---------------------------------------------------------------- */
+.wonder-help-list { display: flex; flex-direction: column; gap: 4px; max-height: 50vh; overflow-y: auto; }
+.wonder-help-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid rgba(128, 128, 128, .35); border-radius: 8px; cursor: pointer; }
+.wonder-help-row:has(input:checked) { border-color: #c9b8ff; background: rgba(169, 139, 255, .16); }
+.wonder-help-row img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: none; }
+.wonder-help-row span { flex: 1; font-weight: 600; }
+.wonder-help-row em { font-size: .78em; font-style: normal; padding: 2px 7px; border-radius: 999px; background: rgba(243, 201, 105, .2); }
+
+/* Compact chat cards ---------------------------------------------------------- */
+.wonder-chat.compact .wonder-chat-header { padding: 4px 8px; }
+.wonder-chat.compact .wonder-chat-header img { width: 22px; height: 22px; }
+.wonder-chat.compact .wonder-chat-header h3 { font-size: .95em; }
+.wonder-chat.compact .wonder-chat-body { padding: 4px 10px; font-size: .86em; }
+.wonder-chat.compact .wonder-chat-body ul { margin: 2px 0; padding-left: 16px; }
+.wonder-chat-footer button:disabled { opacity: .45; cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wonder-star.available { animation: none; }
+}

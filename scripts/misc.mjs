@@ -23,6 +23,31 @@ async function lootOptions(max) {
     return out.sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
 }
 
+/* Gold: 10 handfuls = 1 bag, 10 bags = 1 chest */
+const goldInHandfuls = actor => {
+    const g = actor.system.gold ?? {};
+    return (g.handfuls ?? 0) + 10 * (g.bags ?? 0) + 100 * (g.chests ?? 0);
+};
+
+/** Spend handfuls, opening bags and chests when needed. */
+async function spendHandfuls(actor, n) {
+    let { handfuls = 0, bags = 0, chests = 0 } = actor.system.gold ?? {};
+    handfuls -= n;
+    while (handfuls < 0) {
+        if (!bags && chests) { chests--; bags += 10; }
+        bags--;
+        handfuls += 10;
+    }
+    await actor.update({ 'system.gold': { handfuls, bags, chests } });
+}
+
+/** Remove the temporary copies made with Creative Tinkering. @returns {Promise<string[]>} their names */
+export async function removeCopies(actor) {
+    const copies = actor.items.filter(i => i.getFlag(MOD, 'temporaryCopy'));
+    if (copies.length) await actor.deleteEmbeddedDocuments('Item', copies.map(i => i.id));
+    return copies.map(i => i.name);
+}
+
 export class TinkeringApp extends HandlebarsApplicationMixin(ApplicationV2) {
     constructor(actor, options = {}) {
         super({ id: `wonder-tinkering-${actor.id}`, ...options });
@@ -52,7 +77,7 @@ export class TinkeringApp extends HandlebarsApplicationMixin(ApplicationV2) {
         return {
             tier: t,
             handfuls: this.handfuls,
-            gold: this.actor.system.gold?.handfuls ?? 0,
+            gold: goldInHandfuls(this.actor),
             dice: this.handfuls + extra,
             extra,
             result: this.result,
@@ -67,10 +92,9 @@ export class TinkeringApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     static async #onRoll() {
-        const gold = this.actor.system.gold?.handfuls ?? 0;
-        if (gold < this.handfuls) return ui.notifications.warn(loc('Tinker.NoGold', { n: this.handfuls }));
+        if (goldInHandfuls(this.actor) < this.handfuls) return ui.notifications.warn(loc('Tinker.NoGold', { n: this.handfuls }));
         const extra = flagValues(this.actor, 'tinkerExtraDie').reduce((a, b) => a + Number(b || 0), 0);
-        await this.actor.update({ 'system.gold.handfuls': gold - this.handfuls });
+        await spendHandfuls(this.actor, this.handfuls);
         const r = await roll(`${this.handfuls + extra}d8`);
         this.result = { total: r.total, dice: r.dice[0]?.results.map(x => x.result) ?? [] };
         this.options_ = await lootOptions(r.total);
@@ -104,8 +128,7 @@ export class TinkeringApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     static async #onReset() {
-        const temps = this.actor.items.filter(i => i.getFlag(MOD, 'temporaryCopy')).map(i => i.id);
-        if (temps.length) await this.actor.deleteEmbeddedDocuments('Item', temps);
+        await removeCopies(this.actor);
         this.render();
     }
 }

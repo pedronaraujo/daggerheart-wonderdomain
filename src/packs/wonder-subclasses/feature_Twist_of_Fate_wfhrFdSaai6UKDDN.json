@@ -23,7 +23,8 @@
   "sort": 0,
   "flags": {
     "daggerheart-wonderdomain": {
-      "glimpseExtra": 1
+      "glimpseExtra": 1,
+      "twistOfFate": true
     }
   },
   "_key": "!items!wfhrFdSaai6UKDDN"

@@ -11,7 +11,7 @@
     <section class="wonder-hub-card stargazer {{#if stars.inForm}}active{{/if}}">
       <h3><i class="fa-solid fa-star"></i> Stargazer</h3>
       <p>{{#if stars.name}}<em>{{stars.name}}</em> · {{/if}}{{localize "WONDER.Hub.Stars" used=stars.used total=stars.total}}</p>
-      {{#if stars.binary}}<p><i class="fa-solid fa-circle-nodes"></i> Binary Star: <strong>{{stars.binary}}</strong> {{#if stars.inForm}}<span class="wonder-chip {{#if stars.binaryInRange}}gold{{/if}}">{{#if stars.binaryInRange}}in range{{else}}out of range{{/if}}</span>{{/if}}</p>{{/if}}
+      {{#if stars.binary}}<p><i class="fa-solid fa-circle-nodes"></i> Binary Star: <strong>{{stars.binary}}</strong> {{#if stars.inForm}}<span class="wonder-chip {{#if stars.binaryInRange}}gold{{/if}}">{{#if stars.binaryInRange}}{{localize "WONDER.Hub.InRange"}}{{else}}{{localize "WONDER.Hub.OutOfRange"}}{{/if}}</span>{{/if}}</p>{{/if}}
       {{#if stars.inForm}}
         <div class="pips">{{#each stars.pips}}<i class="fa-solid fa-star {{#if on}}on{{/if}}"></i>{{/each}}</div>
         <p class="wonder-chip-row"><span class="wonder-chip">{{stars.stats.rangeLabel}}</span><span class="wonder-chip">{{stars.stats.display}}</span></p>
@@ -21,7 +21,7 @@
         <button type="button" class="wonder-btn {{#if stars.inForm}}ghost{{else}}gold{{/if}}" data-action="open" data-fn="toggleConstellation">
           {{#if stars.inForm}}{{localize "WONDER.Stars.Leave"}}{{else}}{{localize "WONDER.Stars.Embody"}}{{/if}}
         </button>
-        {{#if stars.inForm}}<button type="button" class="wonder-btn gold" data-action="open" data-fn="empyreanCall"><i class="fa-solid fa-sun"></i></button>{{/if}}
+        {{#if stars.inForm}}<button type="button" class="wonder-btn gold" data-action="open" data-fn="empyreanCall" aria-label="Empyrean Call" data-tooltip="Empyrean Call"><i class="fa-solid fa-sun"></i></button>{{/if}}
       </div>
     </section>
   {{/if}}
@@ -42,8 +42,8 @@
       {{#if enchant.explosion}}<p class="boom"><i class="fa-solid fa-bomb"></i> {{enchant.explosion.value}}</p>{{/if}}
       <div class="wonder-row">
         <button type="button" class="wonder-btn" data-action="open" data-fn="openWorkshop"><i class="fa-solid fa-wand-sparkles"></i> {{localize "WONDER.Ench.Title"}}</button>
-        {{#if enchant.tinkering}}<button type="button" class="wonder-btn ghost" data-action="open" data-fn="openTinkering"><i class="fa-solid fa-gears"></i></button>{{/if}}
-        <button type="button" class="wonder-btn ghost" data-action="open" data-fn="appraise" data-tooltip="Mystic Appraisal"><i class="fa-solid fa-eye"></i></button>
+        {{#if enchant.tinkering}}<button type="button" class="wonder-btn ghost" data-action="open" data-fn="openTinkering" aria-label="{{localize 'WONDER.Tinker.Title'}}" data-tooltip="{{localize 'WONDER.Tinker.Title'}}"><i class="fa-solid fa-gears"></i></button>{{/if}}
+        <button type="button" class="wonder-btn ghost" data-action="open" data-fn="appraise" aria-label="Mystic Appraisal" data-tooltip="Mystic Appraisal"><i class="fa-solid fa-eye"></i></button>
       </div>
     </section>
   {{/if}}
@@ -51,6 +51,7 @@
   <section class="wonder-hub-card wonder-cards-summary">
     <h3><img src="{{emblem}}" alt=""> Wonder Domain</h3>
     <p>{{localize "WONDER.Hub.Cards" n=wonder.count}} {{#if wonder.touched}}<span class="wonder-chip gold">Wonder-Touched</span>{{/if}}</p>
+    <div class="wonder-row"><button type="button" class="wonder-btn" data-action="open" data-fn="helpAlly"><i class="fa-solid fa-hand-holding-heart"></i> {{localize "WONDER.Help.Title"}} <small>(1 Hope)</small></button></div>
     <div class="wonder-chip-row">{{#each wonder.cards}}<span class="wonder-chip">{{level}} · {{name}}</span>{{/each}}</div>
   </section>
 </div>

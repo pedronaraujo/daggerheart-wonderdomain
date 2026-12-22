@@ -16,6 +16,21 @@ export async function loadData() {
 }
 
 /* -------------------------------------------- */
+/*  Queue                                       */
+/* -------------------------------------------- */
+
+const chains = new Map();
+
+/** Run jobs with the same key one after the other. Never await a job from inside another with the same key. */
+export function queue(key, job) {
+    const next = (chains.get(key) ?? Promise.resolve()).catch(() => {}).then(job);
+    chains.set(key, next);
+    const done = () => { if (chains.get(key) === next) chains.delete(key); };
+    next.then(done, done);
+    return next;
+}
+
+/* -------------------------------------------- */
 /*  Actor helpers                               */
 /* -------------------------------------------- */
 
@@ -65,10 +80,6 @@ export const spellcast = actor => actor?.system?.spellcastModifier ?? 0;
 export const tier = actor => actor?.system?.tier ?? 1;
 export const level = actor => actor?.system?.levelData?.level?.current ?? 1;
 export const hopeValue = actor => actor?.system?.resources?.hope?.value ?? 0;
-
-export function subclassName(actor) {
-    return actor?.system?.class?.subclass?.name ?? actor?.system?.multiclass?.subclass?.name ?? null;
-}
 
 export function wonderLoadout(actor) {
     return actor.items.filter(i => i.type === 'domainCard' && i.system.domain === DOMAIN_ID && !i.system.inVault);
@@ -122,9 +133,9 @@ export async function gain(actor, { hope = 0, stress = 0, hitPoints = 0 } = {}) 
 /*  Chat                                        */
 /* -------------------------------------------- */
 
-export async function chatCard(actor, { title, img, body = '', rolls = [], flags = {}, footer = '' }) {
+export async function chatCard(actor, { title, img, body = '', rolls = [], flags = {}, footer = '', compact = false }) {
     const content = `
-    <div class="wonder-chat">
+    <div class="wonder-chat${compact ? ' compact' : ''}">
       <header class="wonder-chat-header">
         ${img ? `<img src="${img}" alt="">` : ''}
         <h3>${title}</h3>
@@ -169,8 +180,11 @@ async function runOp({ op, uuid, data, type, ids, options }) {
             return doc.update(data, options);
         case 'create':
             return doc.createEmbeddedDocuments(type, data, options);
-        case 'delete':
-            return doc.deleteEmbeddedDocuments(type, ids, options);
+        case 'delete': {
+            // Something else (an expired effect, another client) may have removed part of them already
+            const left = ids.filter(id => doc.getEmbeddedDocument(type, id));
+            return left.length ? doc.deleteEmbeddedDocuments(type, left, options) : [];
+        }
         case 'resources':
             return doc.modifyResource(data);
         case 'unsetFeatures': {

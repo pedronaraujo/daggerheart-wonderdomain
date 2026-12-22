@@ -1,0 +1,50 @@
+<div class="wonder-hud-bar {{#if collapsed}}collapsed{{/if}} {{#if form}}in-form{{/if}}">
+  <span class="grip" data-tooltip="{{localize 'WONDER.Hud.Drag'}}"><i class="fa-solid fa-grip-vertical"></i></span>
+  <img class="portrait" src="{{actor.img}}" alt="{{actor.name}}" data-tooltip="{{actor.name}}">
+
+  {{#if form}}
+    <div class="astral" role="group" aria-label="Astral tokens">
+      <button type="button" class="step" data-action="astral" data-delta="-1" aria-label="{{localize 'WONDER.Hud.Less'}}">−</button>
+      <span class="pips" data-tooltip="{{form.tokens}}/6 Astral tokens">{{#each form.pips}}<i class="fa-solid fa-star {{#if on}}on{{/if}}"></i>{{/each}}</span>
+      <button type="button" class="step" data-action="astral" data-delta="1" aria-label="{{localize 'WONDER.Hud.More'}}">+</button>
+    </div>
+    {{#unless collapsed}}
+      {{#if form.fading}}<span class="fading">{{localize "WONDER.Hud.Fading"}}</span>{{/if}}
+      <button type="button" class="main" data-action="attack"><i class="fa-solid fa-star-of-life"></i>
+        <span>{{localize "WONDER.Hud.Attack"}}<small>{{form.attack}}</small></span></button>
+      {{#each form.abilities}}
+        <button type="button" data-action="ability" data-id="{{id}}" {{#if disabled}}disabled{{/if}} data-tooltip="{{text}}"><i class="{{icon}}"></i>
+          <span>{{short}}<small>{{cost}} ✦</small></span></button>
+      {{/each}}
+      <button type="button" class="gold" data-action="empyrean" {{#unless form.canCall}}disabled{{/unless}} data-tooltip="{{localize 'WONDER.Hud.EmpyreanHint'}}"><i class="fa-solid fa-sun"></i>
+        <span>Empyrean Call<small>{{form.cost}} Hope</small></span></button>
+      {{#if form.binary}}
+        <span class="binary {{#if form.binary.near}}near{{/if}}"><i class="fa-solid fa-circle-nodes"></i>
+          <span>{{form.binary.name}}<small>{{#if form.binary.near}}{{localize "WONDER.Fx.InRange"}}{{else}}{{localize "WONDER.Fx.OutRange"}}{{/if}}</small></span></span>
+      {{/if}}
+    {{/unless}}
+  {{/if}}
+
+  {{#if explosion}}
+    <div class="boom" role="group" aria-label="{{localize 'WONDER.Ench.ExplosionDie'}}">
+      <button type="button" class="step" data-action="boom" data-delta="-2" data-tooltip="{{localize 'WONDER.Hud.BoomHint'}}">−2</button>
+      <span class="d8" data-tooltip="{{explosion.object}}">{{explosion.value}}</span>
+      <button type="button" class="step" data-action="boom" data-delta="2" data-tooltip="{{localize 'WONDER.Hud.BoomHint'}}">+2</button>
+    </div>
+  {{/if}}
+
+  {{#unless collapsed}}
+    {{#if enchantments.length}}
+      <button type="button" class="enchantments" data-action="workshop" aria-label="{{localize 'WONDER.Ench.Title'}}">
+        {{#each enchantments}}<img src="{{img}}" alt="{{name}}" data-tooltip="{{name}} — {{objectName}}">{{/each}}
+      </button>
+    {{/if}}
+    <button type="button" data-action="help" data-tooltip="{{localize 'WONDER.Help.Intro'}}"><i class="fa-solid fa-hand-holding-heart"></i>
+      <span>{{localize "WONDER.Hud.Help"}}<small>1 Hope</small></span></button>
+    {{#if form}}
+      <button type="button" class="icon" data-action="chart" aria-label="{{localize 'WONDER.Stars.OpenChart'}}" data-tooltip="{{localize 'WONDER.Stars.OpenChart'}}"><i class="fa-solid fa-map"></i></button>
+      <button type="button" class="icon" data-action="leave" aria-label="{{localize 'WONDER.Stars.Leave'}}" data-tooltip="{{localize 'WONDER.Stars.Leave'}}"><i class="fa-solid fa-moon"></i></button>
+    {{/if}}
+  {{/unless}}
+  <button type="button" class="icon toggle" data-action="collapse" aria-label="{{localize 'WONDER.Hud.Toggle'}}" data-tooltip="{{localize 'WONDER.Hud.Toggle'}}"><i class="fa-solid fa-chevron-{{#if collapsed}}right{{else}}left{{/if}}"></i></button>
+</div>

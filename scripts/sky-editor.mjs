@@ -9,6 +9,9 @@ import { chartState, setChartFields } from './star-chart.mjs';
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
+/* Custom art is busier than the default sky: smaller stars, names and lines */
+const DEFAULT_SCALE = 0.62;
+
 /* Default layout frame (same as the Star Chart's viewBox) */
 const FRAME = { x: -40, y: -24, w: 520, h: 640 };
 
@@ -220,6 +223,7 @@ export class SkyEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         this.img = sky?.img ?? null;
         this.size = sky ? { w: sky.w, h: sky.h } : null;
         this.labels = sky?.labels ?? true;
+        this.scale = sky?.scale ?? DEFAULT_SCALE;
         this.pos = {};
         if (sky?.pos) for (const [id, [x, y]] of Object.entries(sky.pos)) this.pos[id] = [x * sky.w, y * sky.h];
         this.points = [];
@@ -290,10 +294,12 @@ export class SkyEditor extends HandlebarsApplicationMixin(ApplicationV2) {
             w: size.w,
             h: size.h,
             u,
-            r: 9 * u,
-            fontSize: 13 * u,
-            stroke: 2.4 * u,
+            // Drawn at the size they will have in the Star Chart
+            r: 9 * u * this.scale,
+            fontSize: 11.5 * u * this.scale,
+            stroke: 2 * u * this.scale,
             labels: this.labels,
+            scale: Math.round(this.scale * 100),
             status: this.status,
             placed,
             total: this.order.length,
@@ -310,7 +316,7 @@ export class SkyEditor extends HandlebarsApplicationMixin(ApplicationV2) {
                 x: this.pos[id]?.[0],
                 y: this.pos[id]?.[1],
                 anchor: (this.pos[id]?.[0] ?? 0) > size.w / 2 ? 'end' : 'start',
-                lx: (this.pos[id]?.[0] ?? 0) > size.w / 2 ? -14 * u : 14 * u
+                lx: (this.pos[id]?.[0] ?? 0) > size.w / 2 ? -14 * u * this.scale : 14 * u * this.scale
             })),
             edges: DATA.starChart.edges
                 .filter(([a, b]) => this.pos[a] && this.pos[b])
@@ -320,6 +326,10 @@ export class SkyEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
     _onRender(context, options) {
         super._onRender?.(context, options);
+        this.element.querySelector('input[name="scale"]')?.addEventListener('change', ev => {
+            this.scale = Number(ev.target.value) / 100;
+            this.render();
+        });
         const svg = this.element.querySelector('svg.wonder-sky-canvas');
         if (!svg) return;
         const toSvg = ev => {
@@ -423,7 +433,7 @@ export class SkyEditor extends HandlebarsApplicationMixin(ApplicationV2) {
         if (!this.img || this.order.some(id => !this.pos[id])) return ui.notifications.warn(loc('Sky.Incomplete'));
         const { w, h } = this.size;
         const pos = Object.fromEntries(this.order.map(id => [id, [+(this.pos[id][0] / w).toFixed(5), +(this.pos[id][1] / h).toFixed(5)]]));
-        await setChartFields(this.actor, { sky: { img: this.img, w, h, labels: this.labels, pos } });
+        await setChartFields(this.actor, { sky: { img: this.img, w, h, labels: this.labels, scale: this.scale, pos } });
         ui.notifications.info(loc('Sky.Saved'));
         this.close();
     }
@@ -440,8 +450,7 @@ export function skyLayout(actor) {
         W,
         H,
         labels: sky.labels !== false,
-        // Custom art is busier than the default sky: smaller stars, names and lines
-        scale: 0.62,
+        scale: sky.scale ?? DEFAULT_SCALE,
         at: id => [sky.pos[id][0] * W, sky.pos[id][1] * H]
     };
 }
