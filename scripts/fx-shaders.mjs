@@ -73,6 +73,7 @@ uniform float uSeed;
 uniform float uBorn;
 uniform float uLink;
 uniform vec3 uStars[${MAX_STARS}];
+uniform vec2 uNext[${MAX_STARS}];
 uniform float uCount;
 
 // a tilted orbit with a star and its long tail; only the half on this side is drawn
@@ -119,10 +120,8 @@ vec3 constellationLook(vec2 p, float grow) {
         float fi = float(i);
         if (fi >= uCount) break;
         vec2 a = uStars[i].xy;
-        vec2 b = uStars[0].xy;
-        for (int j = 0; j < ${MAX_STARS}; j++) if (j == i + 1 && fi + 1.0 < uCount) b = uStars[j].xy;
         float h;
-        float d = segment(q, a, b, h);
+        float d = segment(q, a, uNext[i], h);
         float drawn = clamp(shownTo - fi, 0.0, 1.0);
         float on = step(h, drawn);
         // light that travels along the lines
@@ -373,14 +372,17 @@ export function ringStars(seed, count) {
         const a = ((i + 0.6 * (rnd(i) - 0.5)) / n) * Math.PI * 2, r = 1.42 + 0.62 * rnd(i + 20);
         out.set([Math.cos(a) * r, Math.sin(a) * r, 0.11 + 0.09 * rnd(i + 40)], i * 3);
     }
-    return { stars: out, count: n };
+    // where the line of each star goes: worked out here, a loop inside a loop takes the card long to compile
+    const next = new Float32Array(MAX_STARS * 2);
+    for (let i = 0; i < n; i++) next.set(out.subarray(((i + 1) % n) * 3, ((i + 1) % n) * 3 + 2), i * 2);
+    return { stars: out, next, count: n };
 }
 
 /** What surrounds a token: two meshes, one for behind it and one for in front of it. */
 export function starField({ style, colorA, colorB, seed = 1, count = 6 }) {
     const ring = ringStars(seed, count);
     const make = side => mesh(square(), 'field', FIELD_FRAG, {
-        uColA: colorA, uColB: colorB, uStyle: STYLE[style] ?? 0, uSide: side, uSeed: seed, uBorn: 0, uLink: 1, uStars: ring.stars, uCount: ring.count
+        uColA: colorA, uColB: colorB, uStyle: STYLE[style] ?? 0, uSide: side, uSeed: seed, uBorn: 0, uLink: 1, uStars: ring.stars, uNext: ring.next, uCount: ring.count
     });
     // only the orbits pass in front of the token
     return { back: make(-1), front: style === 'orbit' ? make(1) : null };
@@ -388,6 +390,17 @@ export function starField({ style, colorA, colorB, seed = 1, count = 6 }) {
 export const bond = (colorA, colorB) => mesh(strip(), 'bond', BOND_FRAG, { uColA: colorA, uColB: colorB, uLen: 4, uLink: 1, uGrow: 1.1, uRadii: [1, 1] });
 export const burst = (colorA, colorB, seed) => mesh(square(), 'burst', BURST_FRAG, { uColA: colorA, uColB: colorB, uP: 0, uSeed: seed });
 export const comet = (colorA, colorB) => mesh(strip(), 'comet', COMET_FRAG, { uColA: colorA, uColB: colorB, uLen: 4, uP: 0 });
+
+/** Compile everything now, with a drawing nobody sees, so the first transformation does not stutter. */
+export function warmUp(renderer) {
+    const box = new PIXI.Container(), { gold, cyan } = PALETTE;
+    const field = starField({ style: 'orbit', colorA: gold, colorB: cyan });
+    box.addChild(field.back, field.front, bond(gold, cyan), burst(gold, cyan, 1), comet(gold, cyan));
+    const target = PIXI.RenderTexture.create({ width: 4, height: 4 });
+    renderer.render(box, { renderTexture: target });
+    target.destroy(true);
+    box.destroy({ children: true });
+}
 
 /** Stretch a strip between two points. @param {number} unit pixels of one token radius */
 export function between(m, a, b, unit) {

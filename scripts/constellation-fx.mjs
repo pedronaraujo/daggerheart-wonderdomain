@@ -6,10 +6,10 @@
  *  - range rings and click-to-pick while the Binary Star window is open
  */
 import { MOD, loc } from './constants.mjs';
-import { hasFlag, broadcastFx } from './util.mjs';
+import { hasFlag, broadcastFx, wonderClasses } from './util.mjs';
 import * as Stars from './star-chart.mjs';
 import * as Auto from './automation.mjs';
-import { PALETTE, FIELD, BURST, starField, bond, burst, comet, between } from './fx-shaders.mjs';
+import { PALETTE, FIELD, BURST, starField, bond, burst, comet, between, warmUp } from './fx-shaders.mjs';
 
 export const FX_STYLES = [
     { id: 'orbit', icon: 'fa-solid fa-atom' },
@@ -91,6 +91,7 @@ class ConstellationFX {
     #start = performance.now();
     #tick = null;
     #syncTimer = null;
+    #warm = null;
     #last = 0;
 
     get now() { return (performance.now() - this.#start) / 1000; }
@@ -123,11 +124,19 @@ class ConstellationFX {
         this.#tick = () => this.#update();
         canvas.app.ticker.add(this.#tick);
         this.sync();
+        // Once per page, a moment after the scene is up, and only where a Stargazer plays
+        clearTimeout(this.#warm);
+        this.#warm = setTimeout(() => {
+            if (this.warm || !this.layer || !enabled() || !canvas.tokens.placeables.some(t => t.actor && wonderClasses(t.actor).has('stargazer'))) return;
+            this.warm = true;
+            try { warmUp(canvas.app.renderer); } catch (err) { console.warn(`${MOD} |`, err); }
+        }, 1200);
     }
 
     detach() {
         if (this.#tick) canvas.app?.ticker?.remove(this.#tick);
         this.#tick = null;
+        clearTimeout(this.#warm);
         this.clearPicker();
         for (const e of this.entries.values()) this.#destroyEntry(e);
         this.entries.clear();
