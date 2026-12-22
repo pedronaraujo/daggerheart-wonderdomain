@@ -106,7 +106,7 @@ export function onRender(app, element) {
         const note = document.createElement('p');
         note.className = 'wonder-tagteam-note';
         note.textContent = `✦ ${loc('TagTeam.PairCost')}`;
-        root.querySelector('.initiator-cost-input')?.closest('fieldset, .form-group')?.after(note);
+        root.querySelector('.initiator-container')?.after(note);
     }
 }
 
@@ -217,7 +217,10 @@ export function install(isResponsible, report) {
         proto[name] = async function (event, memberKey) {
             rolling.add(memberKey);
             try {
-                return await fn.call(this, event, memberKey);
+                const result = await fn.call(this, event, memberKey);
+                // A standard attack has no item to write its uses on: the system would fail when it settles them
+                if (result?.uses && result.action && !result.action.item?.uuid && !result.action.uses?.max) result.uses = { ...result.uses, enabled: false };
+                return result;
             } finally {
                 rolling.delete(memberKey);
             }

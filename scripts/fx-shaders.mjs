@@ -178,7 +178,7 @@ void main() {
         float corona = exp(-max(r - 0.95, 0.0) * 5.0) * smoothstep(0.7, 0.98, r);
         float wisps = 0.55 + 0.9 * fbm(p * 1.7 + vec2(uTime * 0.12, -uTime * 0.2) + uSeed);
         c += uColA * corona * wisps * 0.62 * grow;
-        shade = 0.46 * smoothstep(2.5, 0.95, r) * grow;
+        shade = 0.36 * smoothstep(2.3, 0.95, r) * grow;
     }
     float edge = smoothstep(${FIELD.toFixed(1)}, ${(FIELD - 0.5).toFixed(1)}, r);
     // out of range: the light goes out, a dim ember stays
